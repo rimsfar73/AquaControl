@@ -1,459 +1,416 @@
-# AquaControl 4.0 — Android App
 
-Aplicación móvil desarrollada en **Android Studio**, utilizando **Kotlin, Jetpack Compose, MVVM, Repository Pattern y DataSources locales/remotos**.
+# 🍰 Pastelería 1000 Sabores — Fullstack ETF
 
-Este proyecto corresponde a la **Evaluación Aplicada 2 (EA2)** del módulo **Desarrollo de Aplicaciones Móviles — DUOC UC**.
+**Desarrollo Fullstack II | Duoc UC | 2026**
 
-La versión **4.0** representa una actualización mayor respecto a la versión 3.x, incorporando mejoras en arquitectura, navegación, estructura del proyecto, configuración de Gradle y un módulo de **Flushing completamente refactorizado**.
+![React](https://img.shields.io/badge/React-19-61DAFB)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
+![Tests](https://img.shields.io/badge/Tests-562_passed-success)
+![Coverage](https://img.shields.io/badge/Coverage-%3E90%25-success)
+![Status](https://img.shields.io/badge/ETF-Entregada-success)
 
----
+## Descripción
 
-## 🆕 ¿Qué trae AquaControl 4.0?
+Aplicación web de comercio electrónico desarrollada con
+**React 19 y Vite 8**, integrada con una API REST en
+**Spring Boot 3.5.16** y persistencia mediante **PostgreSQL**.
 
-### ✔ Cambios mayores respecto a 3.x
+El proyecto evoluciona desde EA1, EA2 y EA3 hasta la
+Evaluación Final Transversal (ETF), consolidando una
+solución fullstack con autenticación segura, autorización
+por roles, gestión comercial, inventario, procesamiento
+simulado de pedidos y pruebas automatizadas.
 
-1. **Migración completa del módulo remoto de Flushing a Kotlin**
+## Resultados finales
 
-   `FlushingRemoteDataSource.java` → `FlushingRemoteDataSource.kt`
+| Indicador | Resultado |
+|---|---:|
+| Pruebas frontend | 355/355 |
+| Pruebas backend | 207/207 |
+| Total de pruebas aprobadas | 562/562 |
+| Cobertura frontend | >90% |
+| Cobertura backend | >90% |
+| Lint frontend | 0 errores y 0 advertencias |
+| Compilación frontend | Exitosa |
+| Compilación backend | Exitosa |
+| Validación desde ZIP limpio | Aprobada |
+| Integridad SHA-256 | Verificada |
 
-2. **Navegación Compose reorganizada y modularizada**
+**Fecha de validación final:** 14/12/2026.
 
-   Nuevos `NavHost` por feature, rutas corregidas e integración del flujo de Flushing.
+## Tecnologías
 
-3. **Estructura de datos actualizada**
+| Frontend | Backend e infraestructura |
+|---|---|
+| React 19 + Vite 8 | Java 21 + Spring Boot 3.5.16 |
+| JavaScript / JSX | Spring Security |
+| React Router | JWT con RSA |
+| Bootstrap / React Bootstrap | JPA / Hibernate |
+| Axios + Context API | PostgreSQL 17 |
+| Karma + Jasmine | Flyway |
+| Istanbul | JUnit + Mockito |
+| Oxlint | JaCoCo |
+| Docker / Nginx | Swagger / OpenAPI |
+| npm | Maven / Postman |
 
-   DTOs revisados, repositorios reorganizados y DataSources especializados.
-
-4. **Configuración del proyecto modernizada**
-
-   * `build.gradle.kts` optimizado.
-   * `settings.gradle.kts` corregido.
-   * Catálogo de versiones mediante `libs.versions.toml`.
-
-5. **Arquitectura organizada por features**
-
-   Carpetas reorganizadas para representar los dominios funcionales de la aplicación.
-
-6. **Documentación técnica actualizada**
-
-   README, estructura del proyecto y documentación de la arquitectura MVVM.
-
----
-
-## 📱 Funcionalidades principales
-
-### Gestión de roles
-
-* Operario.
-* Supervisor.
-* Pantallas de bienvenida según el rol seleccionado.
-
-### Navegación jerárquica
-
-* Granjas.
-* Galpones.
-* Líneas de bebederos.
-* Detalle de línea.
-
-### Monitoreo térmico
-
-Visualización del estado térmico de las líneas:
-
-* 🟢 **Normal**
-* 🟡 **Advertencia**
-* 🔴 **Crítico**
-
-### 💧 Módulo Flushing 4.0
-
-* Simulación de limpieza térmica.
-* Registro de flushing.
-* Detalle de flushing.
-* ViewModels dedicados.
-* DataSources local y remoto.
-* Repositorio especializado.
-
-### Arquitectura y UI
-
-* Componentes UI reutilizables mediante Jetpack Compose.
-* ViewModels con `StateFlow`.
-* Repository Pattern.
-* DataSources locales y remotos.
-* Arquitectura MVVM.
-* Navegación mediante Navigation Compose.
-
----
-
-## 🎨 Prototipo UI
-
-Prototipo desarrollado en Canva:
-
-👉 **[Ver prototipo de AquaControl](https://vistausariofullstack.my.canva.site/aquacontrol-2-0-x-arizt-a)**
-
----
-
-## 🚀 Tecnologías utilizadas
-
-| Tecnología             | Uso                                   |
-| ---------------------- | ------------------------------------- |
-| **Kotlin**             | Lenguaje principal                    |
-| **Jetpack Compose**    | Desarrollo de UI declarativa          |
-| **Material 3**         | Componentes y sistema de diseño       |
-| **MVVM**               | Arquitectura de presentación          |
-| **StateFlow**          | Gestión reactiva del estado           |
-| **Navigation Compose** | Navegación declarativa                |
-| **Room**               | Persistencia local                    |
-| **Retrofit**           | Acceso remoto                         |
-| **Repository Pattern** | Abstracción y gestión de datos        |
-| **Gradle Kotlin DSL**  | Configuración del proyecto            |
-| **libs.versions.toml** | Catálogo centralizado de dependencias |
-
----
-
-## 🏗️ Arquitectura
-
-AquaControl 4.0 implementa una arquitectura basada en **MVVM + Repository Pattern + DataSources**, separando las responsabilidades de presentación, lógica y acceso a datos.
+## Arquitectura
 
 ```text
-UI — Jetpack Compose
-        │
-        ▼
-ViewModel — StateFlow
-        │
-        ▼
-Repository
-        │
-   ┌────┴────┐
-   ▼         ▼
-Local      Remote
-DataSource DataSource
-   │         │
-   └────┬────┘
-        ▼
- Modelos / DTOs
+Usuario
+   │
+   ▼
+React 19 + Vite 8
+   ├── Componentes y páginas
+   ├── Hooks
+   ├── Context API
+   └── Validaciones y rutas protegidas
+   │
+   ▼
+Axios / API REST versionada
+   │
+   ▼
+Spring Boot 3.5.16
+   ├── Spring Security
+   ├── JWT RSA + CSRF
+   ├── Controladores REST
+   ├── DTO y validaciones
+   ├── Servicios y reglas comerciales
+   └── Repositorios JPA / Hibernate
+                │
+                ▼
+          PostgreSQL 17
+                │
+                └── Flyway
 ```
 
-### Principios aplicados
+La aplicación utiliza una arquitectura cliente-servidor,
+con separación de responsabilidades entre presentación,
+lógica de negocio y persistencia.
 
-* **Single Activity Architecture**
-* **MVVM**
-* **Navegación modular por features**
-* **Repositorios desacoplados**
-* **DTOs y modelos por dominio**
-* **DataSources especializados**
-* **StateFlow para gestión reactiva del estado**
-* **Gradle Kotlin DSL**
-* **Version Catalog mediante `libs.versions.toml`**
+Las operaciones comerciales críticas se ejecutan en el
+backend, evitando depender de cálculos realizados
+exclusivamente en el navegador.
 
----
+### Base de datos
 
-## 📁 Estructura del proyecto
+PostgreSQL es el motor principal utilizado y validado.
 
-La estructura de AquaControl 4.0 se organiza por responsabilidades y dominios funcionales.
+Flyway administra las migraciones del esquema:
+
+- `V1__esquema.sql`: esquema inicial.
+- `V2__trazabilidad_comercial_ea3.sql`: trazabilidad comercial.
+
+Ambas migraciones fueron verificadas correctamente
+sobre PostgreSQL 17.
+
+H2 dispone de un perfil alternativo, cuya validación
+integral no forma parte de la certificación final del ETF.
+
+## Funcionalidades
+
+### Cliente
+
+- Catálogo, búsqueda y filtros de productos.
+- Visualización del detalle de productos.
+- Registro, autenticación y edición de perfil.
+- Carrito de compras.
+- Aplicación de cupones y descuentos.
+- Cotización de pedidos.
+- Simulación de pagos aprobados y rechazados.
+- Consulta del historial de compras.
+- Visualización e impresión de comprobantes comerciales.
+
+### Vendedor
+
+- Panel diferenciado según su rol.
+- Consulta de productos e inventario.
+- Consulta y filtrado de pedidos.
+- Visualización del detalle de pedidos.
+- Acceso de solo lectura a los módulos autorizados.
+
+### Administrador
+
+- Gestión de productos.
+- Gestión de usuarios.
+- Gestión de categorías.
+- Control de inventario.
+- Consulta de pedidos.
+- Gestión de consultas de contacto.
+- Activación y desactivación de usuarios.
+
+### Funcionalidades generales
+
+- Diseño responsive.
+- Bootstrap y componentes reutilizables.
+- Formularios con validaciones en español.
+- Etiquetas semánticas HTML.
+- Autocompletado de campos.
+- Blogs y contenido informativo.
+- Video multimedia integrado.
+- Manejo centralizado de errores HTTP.
+
+## Seguridad
+
+La solución incorpora mecanismos de autenticación,
+autorización y protección de sesiones:
+
+- JWT firmado mediante RSA.
+- Validación de emisor y audiencia.
+- Control de acceso basado en roles.
+- Refresh tokens con rotación y revocación.
+- Cookies HttpOnly para renovación de sesiones.
+- Protección CSRF.
+- Configuración CORS.
+- Contraseñas protegidas mediante BCrypt.
+- Invalidación de sesiones mediante token version.
+- Rutas protegidas en React.
+- Validación de permisos en el backend.
+- Claves criptográficas externas al repositorio.
+
+## Integridad comercial
+
+El backend centraliza las reglas de negocio:
+
+- Validación de disponibilidad de productos.
+- Control transaccional de inventario.
+- Cálculo de precios, descuentos e IVA.
+- Separación entre cotización y confirmación.
+- Idempotencia en la creación de pedidos.
+- Validación de importes enviados por el cliente.
+- Persistencia del detalle histórico de compras.
+- Auditoría comercial de pedidos.
+- Comprobante basado en datos persistidos por la API.
+
+El procesamiento de pagos es simulado y los comprobantes
+emitidos no poseen validez tributaria.
+
+## Estructura del frontend
 
 ```text
-## 📁 Estructura del proyecto AquaControl
-
-AquaControl/
-└── app/
-    └── src/
-        ├── androidTest/
-        │   └── java/com/example/aquacontrol/
-        │       └── ExampleInstrumentedTest.kt
-        |       │     └── java/com/example/aquacontrol/
-        │       ├── MainActivity.kt [RIMSKY]
-        │       │
-        │       ├── data/
-        │       │   ├── AppDatabase.kt [RIMSKY]
-        │       │   ├── flushing/
-        │       │   │   ├── FlushingDataSource.kt [RIMSKY]
-        │       │   │   ├── FotosFlushing.kt [CHRIS]
-        │       │   │   ├── local/
-        │       │   │   │   ├── FlushingDao.kt [RIMSKY]
-        │       │   │   │   ├── FlushingEntity.kt [RIMSKY]
-        │       │   │   │   └── FlushingLocalDataSource.kt [RIMSKY]
-        │       │   │   └── remote/
-        │       │   │       ├── FlushingApiClient.kt [RIMSKY]
-        │       │   │       ├── FlushingApiService.kt [RIMSKY]
-        │       │   │       └── FlushingRemoteDataSource.kt [RIMSKY]
-        │       │   ├── simulacion/
-        │       │   │   └── GeneradorTemperatura.kt [CHRIS]
-        │       │   └── temperatura/
-        │       │       └── local/
-        │       │           ├── MedicionTemperaturaDao.kt [CHRIS]
-        │       │           ├── MedicionTemperaturaEntity.kt [CHRIS]
-        │       │           └── TemperaturaLocalDataSource.kt [CHRIS]
-        │       │
-        │       ├── iu/
-        │       │   ├── alertas/ [RIMSKY]
-        │       │   │   ├── AlertasScreen.kt
-        │       │   │   └── DetalleAlertaScreen.kt
-        │       │   ├── components/
-        │       │   │   ├── AquaEncabezado.kt [CHRIS]
-        │       │   │   ├── AquaPanelResumen.kt [CHRIS]
-        │       │   │   ├── AquaTarjetaAccion.kt [CHRIS]
-        │       │   │   ├── AquaTarjetaRol.kt [CHRIS]
-        │       │   │   ├── BottomBar.kt [RIMSKY]
-        │       │   │   ├── IndicadorEstado.kt [CHRIS]
-        │       │   │   └── ReusableButton.kt [RIMSKY]
-        │       │   ├── detalle/ [RIMSKY]
-        │       │   │   └── DetalleLineaScreen.kt
-        │       │   ├── flushing/
-        │       │   │   ├── CalendarioFlushing.kt [RIMSKY]
-        │       │   │   ├── FlushingDetalleScreen.kt [CHRIS]
-        │       │   │   ├── FlushingHomeScreen.kt [RIMSKY]
-        │       │   │   ├── FlushingScreen.kt [RIMSKY]
-        │       │   │   ├── FotoFlushing.kt [CHRIS]
-        │       │   │   └── RegistrarFlushingScreen.kt [RIMSKY]
-        │       │   ├── galpones/ [RIMSKY]
-        │       │   │   └── GalponScreen.kt
-        │       │   ├── granjas/ [RIMSKY]
-        │       │   │   └── GranjaScreen.kt
-        │       │   ├── historial/ [CHRIS]
-        │       │   │   ├── FiltrosTemperaturaPanel.kt
-        │       │   │   └── HistorialTemperaturaScreen.kt
-        │       │   ├── lineas/ [RIMSKY]
-        │       │   │   └── LineaScreen.kt
-        │       │   ├── navigation/ [RIMSKY]
-        │       │   │   ├── AppNavHost.kt
-        │       │   │   └── Routes.kt
-        │       │   ├── roles/ [RIMSKY]
-        │       │   │   ├── OperarioScreen.kt
-        │       │   │   ├── RolSelectionScreen.kt
-        │       │   │   └── SupervisorScreen.kt
-        │       │   ├── simulacion/ [CHRIS]
-        │       │   │   └── SimulacionScreen.kt
-        │       │   └── temperatura/ [CHRIS]
-        │       │       ├── DetalleTemperaturaScreen.kt
-        │       │       ├── GraficoTemperatura.kt
-        │       │       └── RegistrarTemperaturaScreen.kt 
-        │       │
-        │       ├── model/
-        │       │   ├── estado/EstadoLinea.kt [CHRIS]
-        │       │   ├── flushing/
-        │       │   │   ├── EventoFlushing.kt [CHRIS]
-        │       │   │   ├── FechasCalendarioFlushing.kt [CHRIS]
-        │       │   │   └── FlushingDTO.kt [RIMSKY]
-        │       │   ├── galpon/Galpon.kt [CHRIS]
-        │       │   ├── granja/Granja.kt [CHRIS]
-        │       │   ├── historial/HistorialTemperatura.kt [CHRIS]
-        │       │   ├── linea/
-        │       │   │   ├── LineaBebedero.kt [CHRIS]
-        │       │   │   └── LineaMonitoreada.kt [CHRIS]
-        │       │   ├── perfil/PerfilUsuario.kt [CHRIS]
-        │       │   ├── simulacion/EscenarioSimulacion.kt [CHRIS]
-        │       │   └── temperatura/
-        │       │       ├── FechasHistorialTemperatura.kt [CHRIS]
-        │       │       ├── FiltroHistorialTemperatura.kt [CHRIS]
-        │       │       ├── MedicionTemperatura.kt [CHRIS]
-        │       │       └── OrigenMedicion.kt [CHRIS]
-        │       │
-        │       ├── notificaciones/
-        │       │   └── NotificadorAlertas.kt [CHRIS]
-        │       │
-        │       ├── repository/
-        │       │   ├── bebedero/
-        │       │   │   └── BebederoRepository.kt [CHRIS]
-        │       │   ├── data/
-        │       │   │   └── FlushingRemoteRepository.kt [RIMSKY]
-        │       │   ├── flushing/
-        │       │   │   ├── FlushingRepository.kt [RIMSKY]
-        │       │   │   └── FlushingRepositoryImpl.kt [RIMSKY]
-        │       │   └── temperatura/
-        │       │       ├── TemperaturaRepository.kt [CHRIS]
-        │       │       └── TemperaturaRepositoryImpl.kt [CHRIS]
-        │       │
-        │       ├── ui/theme/
-        │       │   ├── Color.kt [RIMSKY]
-        │       │   ├── Theme.kt [RIMSKY]
-        │       │   └── Type.kt [RIMSKY]
-        │       │
-        │       └── viewmodel/
-        │           ├── alertas/AlertasViewModel.kt [CHRIS]
-        │           ├── detalle/
-        │           │   ├── DetalleLineaUiState.kt [CHRIS]
-        │           │   └── DetalleLineaViewModel.kt [CHRIS]
-        │           ├── flushing/
-        │           │   ├── DetalleFlushingUiState.kt
-        │           │   ├── DetalleFlushingViewModel.kt
-        │           │   ├── FlushingUiState.kt [CHRIS]
-        │           │   ├── FlushingViewModel.kt [CHRIS]
-        │           │   ├── RegistrarFlushingUiState.kt [CHRIS]
-        │           │   ├── RegistrarFlushingViewModel.kt [CHRIS]
-        │           │   ├── RegistrarFlushingViewModelFactory.kt [RIMSKY]
-        │           │   └── SeleccionFlushingViewModel.kt [CHRIS]
-        │           ├── galpones/
-        │           │   ├── GalponUiState.kt [CHRIS]
-        │           │   └── GalponViewModel.kt [CHRIS]
-        │           ├── granjas/
-        │           │   ├── GranjaUiState.kt [CHRIS]
-        │           │   └── GranjaViewModel.kt [CHRIS]
-        │           ├── historial/
-        │           │   ├── HistorialTemperaturaUiState.kt [CHRIS]
-        │           │   └── HistorialTemperaturaViewModel.kt [CHRIS]
-        │           ├── lineas/
-        │           │   ├── LineaUiState.kt [CHRIS]
-        │           │   └── LineasViewModel.kt [CHRIS]
-        │           ├── perfil/PerfilViewModel.kt [CHRIS]
-        │           ├── simulacion/
-        │           │   ├── SimulacionUiState.kt [CHRIS]
-        │           │   └── SimulacionViewModel.kt [CHRIS]
-        │           ├── supervisor/
-        │           │   ├── SupervisorUiState.kt [CHRIS]
-        │           │   └── SupervisorViewModel.kt [CHRIS]
-        │           └── temperatura/ [CHRIS]
-        │               ├── DetalleTemperaturaUiState.kt
-        │               ├── DetalleTemperaturaViewModel.kt
-        │               ├── GraficoTemperaturaUiState.kt
-        │               ├── GraficoTemperaturaViewModel.kt
-        │               ├── RegistrarTemperaturaUiState.kt 
-        │               └── RegistrarTemperaturaViewModel.kt         │
-        └── test/
-            └── java/com/example/aquacontrol/
-                └── ExampleUnitTest.kt
-
-```
----
-
-## 🧭 Navegación
-
-### Rutas principales
-
-```text
-roles
-├── operario
-└── supervisor
-
-granjas
-└── galpones/{granjaId}
-    └── lineas/{galponId}
-        └── detalle/{lineaId}
-
-flushing
+frontend/
+├── public/
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── data/
+│   ├── hooks/
+│   ├── pages/
+│   ├── services/
+│   └── utils/
+├── test/
+├── scripts/
+├── docs/
+├── Dockerfile
+├── nginx.conf
+├── karma.conf.cjs
+├── package-lock.json
+└── package.json
 ```
 
-### Flujo general
+## Instalación y ejecución
 
-```text
-Selección de rol
-       │
-       ├── Operario
-       │
-       └── Supervisor
-              │
-              ▼
-           Granjas
-              │
-              ▼
-           Galpones
-              │
-              ▼
-      Líneas de bebederos
-              │
-              ▼
-       Detalle de línea
-              │
-              ▼
-           Flushing
-```
+### Requisitos
 
----
+- Node.js compatible con Vite 8.
+- npm.
+- Git.
+- Backend Spring Boot operativo.
+- PostgreSQL configurado en el backend.
+- Microsoft Edge compatible con las pruebas headless.
 
-## 🔥 Módulo Flushing 4.0
-
-El módulo de Flushing fue completamente refactorizado en esta versión.
-
-### Componentes principales
-
-* Pantalla principal de Flushing.
-* Registro de Flushing.
-* Detalle de Flushing.
-* `FlushingViewModel`.
-* `RegistrarFlushingViewModel`.
-* `FlushingLocalDataSource`.
-* `FlushingRemoteDataSource`.
-* `FlushingRepository`.
-* `FlushingRepositoryImpl`.
-
-### Migración a Kotlin
-
-Una de las modificaciones principales de la versión 4.0 fue la migración del DataSource remoto:
-
-```text
-FlushingRemoteDataSource.java
-              │
-              ▼
-FlushingRemoteDataSource.kt
-```
-
-Esto permite mantener el módulo de Flushing completamente integrado con el resto de la arquitectura Kotlin del proyecto.
-
----
-
-## 📊 Gestión del estado
-
-La aplicación utiliza **StateFlow** para representar y observar estados reactivos desde los ViewModels.
-
-Ejemplo conceptual:
-
-```text
-ViewModel
-    │
-    ▼
-MutableStateFlow
-    │
-    ▼
-StateFlow
-    │
-    ▼
-Jetpack Compose UI
-```
-
-Cada feature mantiene sus propios estados y ViewModels, permitiendo separar la lógica de presentación y reducir el acoplamiento entre pantallas.
-
----
-
-## 🛠️ Instalación
-
-Clonar el repositorio:
+### Clonar repositorio
 
 ```bash
-git clone https://github.com/tuusuario/AquaControl.git
+git clone https://github.com/rimsfar73/pasteleria1000sabores-ea3-frontend.git
+
+cd pasteleria1000sabores-ea3-frontend
+
+npm ci
 ```
 
-Luego:
+### Configurar API
 
-1. Abrir el proyecto en **Android Studio**.
-2. Sincronizar **Gradle**.
-3. Esperar a que finalice la descarga de dependencias.
-4. Seleccionar un emulador o dispositivo Android.
-5. Ejecutar la aplicación.
+Crear el archivo local `.env.development`:
+
+```env
+VITE_API_URL=http://localhost:8080/api/v1
+```
+
+El puerto debe coincidir con el backend utilizado.
+
+Durante la validación final también se utilizó el puerto
+18080 para la API REST.
+
+### Ejecutar entorno de desarrollo
+
+```bash
+npm run dev
+```
+
+Aplicación disponible normalmente en:
+
+http://localhost:5173
+
+### Compilar para producción
+
+```bash
+npm run build
+```
+
+## Testing y aseguramiento de calidad
+
+### Frontend — Karma, Jasmine e Istanbul
+
+Resultados verificados el 14/12/2026:
+
+| Métrica | Cobertura | Elementos cubiertos |
+|---|---:|---:|
+| Sentencias | 94,38% | 1008/1068 |
+| Ramas | 91,30% | 872/955 |
+| Funciones | 92,48% | 283/306 |
+| Líneas | 94,51% | 845/894 |
+
+**355 pruebas aprobadas en 34 archivos de pruebas.**
+
+### Backend — JUnit, Mockito y JaCoCo
+
+| Métrica | Cobertura |
+|---|---:|
+| Instrucciones | 90,91% |
+| Ramas | 90,24% |
+| Métodos | 91,36% |
+| Líneas | 90,81% |
+
+**207 pruebas aprobadas.**
+
+Los dos componentes superaron el objetivo interno
+del 90% en las cuatro métricas de cobertura.
+
+### Ejecutar controles frontend
+
+```bash
+npm run lint
+npm test
+npm run test:coverage
+npm run build
+npm audit --omit=dev
+```
+
+### Reportes
+
+- `coverage/`: reportes generados por Istanbul.
+- `docs/INFORME_COBERTURA_EA3_GENERADO.md`:
+  informe generado mediante el script de cobertura.
+- Backend: `target/site/jacoco/index.html`.
+
+### Auditoría de dependencias
+
+Durante la validación final se reportaron:
+
+- 0 vulnerabilidades en dependencias de producción.
+- 6 vulnerabilidades moderadas en dependencias de desarrollo.
+
+Las vulnerabilidades de desarrollo se registraron como
+riesgo residual. No se aplicaron actualizaciones forzadas
+que pudieran comprometer la estabilidad de las pruebas.
+
+## Evolución de cobertura frontend
+
+| Indicador | EA3 (23/11/2026) | ETF | Mejora |
+|---|---:|---:|---:|
+| Pruebas | 246 | 355 | +109 |
+| Sentencias | 88,26% | 94,38% | +6,12 pp |
+| Ramas | 80,28% | 91,30% | +11,02 pp |
+| Funciones | 86,77% | 92,48% | +5,71 pp |
+| Líneas | 91,44% | 94,51% | +3,07 pp |
+
+pp: puntos porcentuales.
+
+## Integración REST
+
+La comunicación entre frontend y backend se realiza
+mediante endpoints REST versionados bajo `/api/v1`.
+
+La documentación de la API está disponible mediante Swagger.
+
+```text
+http://localhost:8080/swagger-ui/index.html
+http://localhost:8080/v3/api-docs
+```
+
+Ajustar el puerto según la configuración del backend.
+
+Las pruebas de integración mediante Postman registraron
+46 aserciones aprobadas en una ejecución de 27 solicitudes.
+
+## Validación de entrega ETF
+
+Los proyectos fueron empaquetados mediante `git archive`
+y posteriormente extraídos en un directorio independiente.
+
+Controles realizados:
+
+- Integridad de los archivos comprimidos.
+- Verificación mediante SHA-256.
+- Instalación limpia de dependencias.
+- Análisis estático.
+- Pruebas automatizadas.
+- Compilación frontend y backend.
+- Conexión PostgreSQL durante pruebas de integración.
+- Validación de migraciones Flyway.
+
+Los paquetes excluyen dependencias instaladas,
+directorios de compilación, metadatos Git y archivos
+locales de claves privadas.
+
+### Versiones entregadas
+
+| Componente | Rama | Commit |
+|---|---|---|
+| Frontend | main | 58dd15a |
+| Backend | refactor/backend-packages | f8e76f3 |
+
+Las métricas documentadas corresponden a las versiones
+entregadas en la ETF.
+
+## Roadmap de evolución
+
+Propuestas posteriores a la entrega académica:
+
+- [ ] Orquestación mediante Docker Compose.
+- [ ] CI/CD mediante GitHub Actions.
+- [ ] Pruebas de carga y concurrencia.
+- [ ] Pruebas E2E mediante Playwright.
+- [ ] Observabilidad y monitoreo.
+- [ ] Dashboard de inteligencia comercial.
+- [ ] Gestión avanzada del ciclo de pedidos.
+- [ ] Gestión de movimientos de inventario.
+- [ ] Fortalecimiento de seguridad.
+- [ ] Despliegue cloud.
+- [ ] Integración con una pasarela de pago real.
+
+Estas funcionalidades representan mejoras futuras y
+no forman parte del alcance entregado en la ETF.
+
+## Repositorios
+
+- **Frontend:** https://github.com/rimsfar73/pasteleria1000sabores-ea3-frontend
+- **Backend:** https://github.com/rimsfar73/pasteleria1000sabores-ea3-backend
+
+## Equipo de desarrollo
+
+**Duoc UC — Ingeniería Informática**
+
+**Asignatura:** Desarrollo Fullstack II (DSY1104).
+
+- Christian Quiroz Roa.
+- Rimsky Farías Soto.
 
 ---
 
-## 👥 Autores
+Proyecto académico con fines de aprendizaje y demostración.
 
-### Rimsky Farías Soto
-
-**UI · Navegación · Arquitectura · Documentación 4.0**
-
-### Christian Quiroz Roa
-
-**Modelos · Repository · ViewModels · Documentación MVVM**
-
----
-
-## 🎓 Contexto académico
-
-Proyecto desarrollado para la **Evaluación Aplicada 2 (EA2)**.
-
-| Campo           | Información                        |
-| --------------- | ---------------------------------- |
-| **Módulo**      | Desarrollo de Aplicaciones Móviles |
-| **Institución** | DUOC UC                            |
-| **Proyecto**    | AquaControl 4.0                    |
-| **Versión**     | 4.0                                |
-
-
-## 📄 Licencia
-
-Proyecto académico desarrollado para fines educativos y **no destinado a uso comercial**.
+No procesa pagos reales ni emite documentos tributarios.
