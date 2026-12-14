@@ -28,7 +28,8 @@ import java.io.IOException
 class TemperaturaRepositoryImpl(
     private val localDataSource: TemperaturaLocalDataSource,
     private val notificadorAlertas: NotificadorAlertas,
-    private val fuenteRemota: TemperaturaRemoteDataSource
+    private val fuenteRemota: TemperaturaRemoteDataSource,
+    private val offlineQueue: com.example.aquacontrol.data.offline.OfflineQueue? = null
 ) : TemperaturaRepository {
 
     // Registra una lectura con su línea, temperatura y origen.
@@ -45,7 +46,7 @@ class TemperaturaRepositoryImpl(
 
         // Las lecturas manuales se confirman primero en el servidor.
         // La simulación permanece local para no llenar PostgreSQL con datos ficticios.
-        if (origen == OrigenMedicion.MANUAL) {
+        if (origen == OrigenMedicion.MANUAL && offlineQueue == null) {
             sincronizarDesdeBackend(lineaId)
         }
 
@@ -63,7 +64,9 @@ class TemperaturaRepositoryImpl(
                 origen = origen.name
             )
 
-            val entityGuardada = if (origen == OrigenMedicion.MANUAL) {
+            val entityGuardada = if (origen == OrigenMedicion.MANUAL && offlineQueue != null) {
+                offlineQueue.temperatura(entity)
+            } else if (origen == OrigenMedicion.MANUAL) {
                 val respuesta = fuenteRemota.crear(
                     entity.aDtoRemoto(
                         id = null,
@@ -214,6 +217,7 @@ class TemperaturaRepositoryImpl(
                 "La medición ya no existe en esta línea. Actualiza el historial."
             }
 
+            check(offlineQueue?.esPendiente(medicionId) != true) { "Sincroniza el registro antes de editarlo." }
             val temperaturaConfirmada = if (existente.idServidor != null) {
                 val respuesta = fuenteRemota.actualizar(
                     existente.idServidor,
@@ -288,6 +292,7 @@ class TemperaturaRepositoryImpl(
         medicionId: Long,
         perfil: PerfilUsuario
     ) {
+        check(offlineQueue?.esPendiente(medicionId) != true) { "Sincroniza el registro antes de eliminarlo." }
         require(perfil == PerfilUsuario.SUPERVISOR) {
             "Solo el supervisor puede eliminar temperaturas."
         }
@@ -347,7 +352,8 @@ class TemperaturaRepositoryImpl(
     private suspend fun sincronizarSiDisponible(lineaId: Int?) {
         try {
             sincronizarDesdeBackend(lineaId)
-        } catch (error: IOException) {
+        } catch (error: Exception) {
+            if (error !is IOException && !com.example.aquacontrol.auth.remote.esIndisponibilidad(error)) throw error
             // No ocultamos 401/403 ni respuestas HTTP inválidas; solo usamos Room
             // como respaldo cuando la conexión de red no está disponible.
             Log.w(
@@ -378,14 +384,14 @@ class TemperaturaRepositoryImpl(
                 "El backend devolvió mediciones de otra línea."
             }
 
-            if (lineaId == null) {
-                localDataSource.sincronizarTodasLasMedicionesRemotas(entidades)
-            } else {
-                localDataSource.sincronizarMedicionesRemotasPorLinea(
-                    lineaId = lineaId,
-                    mediciones = entidades
-                )
+            val aplicarCopia: suspend () -> Unit = {
+                if (lineaId == null) {
+                    localDataSource.sincronizarTodasLasMedicionesRemotas(entidades)
+                } else {
+                    localDataSource.sincronizarMedicionesRemotasPorLinea(lineaId, entidades)
+                }
             }
+            if (offlineQueue != null) offlineQueue.transaccionLocal(aplicarCopia) else aplicarCopia()
             ultimaSincronizacion[clave] = System.currentTimeMillis()
         }
     }
@@ -420,11 +426,10 @@ class TemperaturaRepositoryImpl(
         )
     }
 
+    private val bloqueoRegistro = Mutex()
+    private val bloqueoSincronizacion = Mutex()
+    private val ultimaSincronizacion = mutableMapOf<Int, Long>()
     companion object {
-        // Evita comparar y guardar simultáneamente desde varias instancias.
-        private val bloqueoRegistro = Mutex()
-        private val bloqueoSincronizacion = Mutex()
-        private val ultimaSincronizacion = mutableMapOf<Int, Long>()
         private const val CLAVE_SINCRONIZACION_GLOBAL = Int.MIN_VALUE
         private const val INTERVALO_MINIMO_SINCRONIZACION_MS = 15_000L
     }

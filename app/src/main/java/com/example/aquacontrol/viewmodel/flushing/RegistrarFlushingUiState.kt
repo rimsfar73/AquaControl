@@ -31,5 +31,8 @@ data class RegistrarFlushingUiState(
 
     // Confirmamos que terminó el guardado del registro y,
     // cuando corresponde, también la subida de su foto.
-    val guardadoRemotoCompleto: Boolean = false
-)
+    val guardadoRemotoCompleto: Boolean = false,
+    val guardadoLocal: Boolean = false
+) {
+    val guardadoCompleto: Boolean get() = guardadoRemotoCompleto || guardadoLocal
+}

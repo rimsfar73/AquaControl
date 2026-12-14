@@ -9,6 +9,30 @@ import com.example.aquacontrol.auth.dto.LoginResponse
  */
 object AuthSessionManager {
 
+    data class Cuenta(val usuario: String, val rol: String, val scope: String, val vence: Long)
+    private val _cuenta = kotlinx.coroutines.flow.MutableStateFlow<Cuenta?>(null)
+    val cuenta: kotlinx.coroutines.flow.StateFlow<Cuenta?> = _cuenta
+    private val _sinConexion = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val sinConexion: kotlinx.coroutines.flow.StateFlow<Boolean> = _sinConexion
+
+    @Synchronized
+    fun activar(cuenta: Cuenta, respuesta: LoginResponse?) {
+        limpiarSesion()
+        if (respuesta != null) guardarSesion(respuesta)
+        _cuenta.value = cuenta
+        _sinConexion.value = respuesta == null
+    }
+
+    @Synchronized
+    fun requiereReautenticacion(cuenta: Cuenta?, token: String?) {
+        if (_cuenta.value == cuenta && accessToken == token && token != null) {
+            accessToken = null
+            expiresAtMillis = 0L
+        }
+    }
+    fun informarConexion(disponible: Boolean) { _sinConexion.value = !disponible }
+    fun cuentaVigente(): Cuenta? = _cuenta.value?.takeIf { System.currentTimeMillis() < it.vence }
+
     @Volatile
     private var accessToken: String? = null
 
@@ -42,7 +66,7 @@ object AuthSessionManager {
     @Synchronized
     fun obtenerToken(): String? {
         if (System.currentTimeMillis() >= expiresAtMillis) {
-            limpiarSesion()
+            accessToken = null
             return null
         }
 
@@ -59,5 +83,7 @@ object AuthSessionManager {
         accessToken = null
         expiresAtMillis = 0L
         rol = null
+        _cuenta.value = null
+        _sinConexion.value = false
     }
 }

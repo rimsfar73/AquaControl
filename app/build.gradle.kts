@@ -1,4 +1,4 @@
-
+﻿
 plugins {
     alias(aclibs.plugins.android.application)
     alias(aclibs.plugins.kotlin.compose)
@@ -7,6 +7,7 @@ plugins {
 
 // URL configurable para cada desarrollador.
 val backendUrl = providers.gradleProperty("AQUA_BACKEND_URL")
+fun normalizarUrl(url: String): String = url.trim().trimEnd('/') + "/"
 
 android {
     namespace = "com.example.aquacontrol"
@@ -15,9 +16,9 @@ android {
     defaultConfig {
         applicationId = "com.example.aquacontrol"
         minSdk = 24
-        targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "5.1-candidate"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
@@ -29,9 +30,8 @@ android {
             enableUnitTestCoverage = true
 
             // Emulador Android -> backend del PC.
-            val url = backendUrl.getOrElse(
-                "http://10.0.2.2:8080/"
-            )
+            val url = normalizarUrl(backendUrl.getOrElse("http://10.0.2.2:8080/"))
+            manifestPlaceholders["aquaCleartext"] = "true"
 
             buildConfigField(
                 "String",
@@ -41,8 +41,13 @@ android {
         }
 
         getByName("release") {
-            // URL configurada al compilar la aplicación.
-            val url = backendUrl.getOrElse("")
+            // URL configurada al compilar la aplicaciÃ³n.
+            val url = normalizarUrl(backendUrl.getOrElse("https://aquacontrol.invalid/"))
+            val permitirHttp = providers.gradleProperty("AQUA_ALLOW_HTTP").orNull == "true"
+            require(url.startsWith("https://") || (permitirHttp && url.startsWith("http://"))) {
+                "Release requiere HTTPS o AQUA_ALLOW_HTTP=true para laboratorio LAN."
+            }
+            manifestPlaceholders["aquaCleartext"] = permitirHttp.toString()
 
             buildConfigField(
                 "String",
@@ -77,7 +82,7 @@ dependencies {
         "androidx.compose.material:material-icons-extended"
     )
 
-    // Android y navegación
+    // Android y navegaciÃ³n
     implementation(aclibs.androidx.activity.compose)
     implementation(aclibs.androidx.core.ktx)
     implementation(aclibs.androidx.lifecycle.runtime.ktx)
@@ -86,10 +91,12 @@ dependencies {
         "androidx.navigation:navigation-compose:2.8.0"
     )
 
-    // Imágenes
+    // ImÃ¡genes
     implementation(
         "io.coil-kt.coil3:coil-compose:3.2.0"
     )
+
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 
     // Room + KSP
     implementation(aclibs.room.runtime)

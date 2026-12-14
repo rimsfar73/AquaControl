@@ -191,4 +191,16 @@ interface MedicionTemperaturaDao {
         desdeInclusive: Long,
         hastaInclusive: Long
     ): Flow<List<MedicionTemperaturaEntity>>
+    @Query(
+        """
+    SELECT * FROM mediciones_temperatura
+    WHERE lineaId = :lineaId
+      AND origen = 'MANUAL'
+    ORDER BY fechaHora DESC, id DESC
+    LIMIT 1
+    """
+    )
+    suspend fun obtenerUltimaMedicionManual(
+        lineaId: Int
+    ): MedicionTemperaturaEntity?
 }

@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import com.example.aquacontrol.iu.navigation.AppNavHost
 import com.example.aquacontrol.notificaciones.NotificadorAlertas
 import com.example.aquacontrol.ui.theme.AquaControlTheme
-
+import com.example.aquacontrol.data.offline.OfflineRuntime
 class MainActivity : ComponentActivity() {
 
     private var alertaPendiente by mutableStateOf<Pair<Int, Long>?>(null)
@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        OfflineRuntime.init(applicationContext)
 
         avisoProcesado = savedInstanceState?.getBoolean(
             CLAVE_AVISO_PROCESADO,

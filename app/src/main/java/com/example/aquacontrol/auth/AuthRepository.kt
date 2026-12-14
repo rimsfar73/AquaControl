@@ -59,14 +59,11 @@ class AuthRepository {
                 else -> "Error del servidor (${e.code()})."
             }
 
-            Result.failure(IllegalStateException(mensaje))
+            Result.failure(LoginHttpError(e.code(), mensaje))
 
         } catch (e: IOException) {
             Result.failure(
-                IOException(
-                    "No se pudo conectar con AquaControl Backend.",
-                    e
-                )
+                e
             )
 
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -77,3 +74,5 @@ class AuthRepository {
         }
     }
 }
+
+class LoginHttpError(val status: Int, message: String) : IllegalStateException(message)

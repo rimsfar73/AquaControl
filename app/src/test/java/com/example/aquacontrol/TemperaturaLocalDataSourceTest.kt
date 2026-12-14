@@ -107,6 +107,19 @@ private class InMemoryMedicionTemperaturaDao : MedicionTemperaturaDao {
     private val state = MutableStateFlow<List<MedicionTemperaturaEntity>>(emptyList())
     val filas get() = state.value
     private var siguienteId = 1L
+    override suspend fun obtenerUltimaMedicionManual(
+        lineaId: Int
+    ): MedicionTemperaturaEntity? {
+        return state.value
+            .filter {
+                it.lineaId == lineaId &&
+                        it.origen == "MANUAL"
+            }
+            .maxWithOrNull(
+                compareBy<MedicionTemperaturaEntity> { it.fechaHora }
+                    .thenBy { it.id }
+            )
+    }
 
     override suspend fun insertarMedicion(medicion: MedicionTemperaturaEntity): Long {
         val id = if (medicion.id > 0) medicion.id else siguienteId++

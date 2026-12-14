@@ -21,6 +21,7 @@ import android.util.Log
 class RegistrarFlushingViewModel(
     private val repository: FlushingRemoteRepository,
     private val consultarUltimaTemperatura: (suspend (Int) -> Double?)? = null,
+    private val offlineQueue: com.example.aquacontrol.data.offline.OfflineQueue? = null,
     private val prepararFoto: suspend (String) -> MultipartBody.Part
 ) : ViewModel() {
 
@@ -80,7 +81,7 @@ class RegistrarFlushingViewModel(
 
     fun actualizarFoto(ruta: String?) {
         val actual = _uiState.value
-        if (actual.guardando || actual.guardadoRemotoCompleto || creacionIncierta) {
+        if (actual.guardando || actual.guardadoCompleto || creacionIncierta) {
             return
         }
 
@@ -98,7 +99,7 @@ class RegistrarFlushingViewModel(
 
     fun informarErrorFoto(mensaje: String?) {
         val actual = _uiState.value
-        if (actual.guardando || actual.guardadoRemotoCompleto) return
+        if (actual.guardando || actual.guardadoCompleto) return
         _uiState.value = actual.copy(errorFoto = mensaje)
     }
 
@@ -108,7 +109,7 @@ class RegistrarFlushingViewModel(
         val actual = _uiState.value
         if (
             actual.guardando ||
-            actual.guardadoRemotoCompleto ||
+            actual.guardadoCompleto ||
             actual.registroConfirmado != null ||
             creacionIncierta
         ) return
@@ -118,7 +119,7 @@ class RegistrarFlushingViewModel(
 
     fun registrarFlushing() {
         val actual = _uiState.value
-        if (actual.guardando || actual.guardadoRemotoCompleto || creacionIncierta) {
+        if (actual.guardando || actual.guardadoCompleto || creacionIncierta) {
             return
         }
 
@@ -140,6 +141,11 @@ class RegistrarFlushingViewModel(
                 // Revisamos el archivo antes de crear el flushing.
                 val foto = actual.fotoRuta?.let { prepararFoto(it) }
 
+                if (offlineQueue != null && pendiente == null) {
+                    offlineQueue.flushing(requireNotNull(nuevo),actual.fotoRuta)
+                    _uiState.value = _uiState.value.copy(guardadoLocal=true, errorGuardado=null)
+                    return@launch
+                }
                 val confirmado = if (pendiente != null) {
                     pendiente
                 } else {

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
 import com.example.aquacontrol.BuildConfig
 import com.example.aquacontrol.R
 import com.example.aquacontrol.auth.remote.AuthApiClient
@@ -51,53 +52,29 @@ import kotlinx.coroutines.CancellationException
 
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel = viewModel(),
+    loginViewModel: LoginViewModel? = null,
     onLogin: (String, PerfilUsuario) -> Unit
 ) {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as android.app.Application
+    val vm: LoginViewModel = loginViewModel ?: viewModel(factory = androidx.lifecycle.viewmodel.viewModelFactory {
+        initializer { LoginViewModel(app) }
+    })
     var usuario by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
-    val estado by loginViewModel.uiState.collectAsState()
+    val estado by vm.uiState.collectAsState()
 
-    // Procesa la respuesta del servidor y conserva el flujo JWT existente.
-    LaunchedEffect(estado.respuesta) {
-        val respuesta = estado.respuesta ?: return@LaunchedEffect
-
-        val perfil = when (respuesta.rol) {
+    LaunchedEffect(estado.cuenta, estado.ofrecerOffline) {
+        val cuenta = estado.cuenta ?: return@LaunchedEffect
+        if (estado.ofrecerOffline) return@LaunchedEffect
+        val perfil = when (cuenta.rol) {
             "ROLE_OPERARIO" -> PerfilUsuario.OPERARIO
             "ROLE_SUPERVISOR" -> PerfilUsuario.SUPERVISOR
-            else -> null
+            else -> return@LaunchedEffect
         }
-
-        if (perfil != null) {
-            AuthSessionManager.guardarSesion(respuesta)
-
-            Log.d(
-                "JWT_TEST",
-                "JWT almacenado: ${AuthSessionManager.obtenerToken() != null}"
-            )
-
-            try {
-                val servicio = AuthApiClient(BuildConfig.BACKEND_URL)
-                    .crearServicio(UsuarioApiService::class.java)
-                val usuarioBackend = servicio.obtenerMiPerfil()
-
-                Log.d("JWT_TEST", "Endpoint protegido: HTTP 200")
-                Log.d("JWT_TEST", "Usuario: ${usuarioBackend.username}")
-                Log.d("JWT_TEST", "Rol: ${usuarioBackend.rol}")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(
-                    "JWT_TEST",
-                    "Error al consultar endpoint protegido",
-                    e
-                )
-            }
-
-            loginViewModel.limpiarResultado()
-            clave = ""
-            onLogin(usuario.trim(), perfil)
-        }
+        AuthSessionManager.activar(cuenta, estado.respuesta)
+        vm.limpiarResultado()
+        clave = ""
+        onLogin(cuenta.usuario, perfil)
     }
 
     val azulAqua = Color(0xFF082C42)
@@ -199,7 +176,7 @@ fun LoginScreen(
                         onValueChange = { usuario = it },
                         label = { Text("Usuario") },
                         singleLine = true,
-                        enabled = !estado.cargando,
+                        enabled = !estado.cargando && !estado.ofrecerOffline,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
                     )
@@ -209,7 +186,7 @@ fun LoginScreen(
                         onValueChange = { clave = it },
                         label = { Text("Contraseña") },
                         singleLine = true,
-                        enabled = !estado.cargando,
+                        enabled = !estado.cargando && !estado.ofrecerOffline,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
@@ -247,14 +224,20 @@ fun LoginScreen(
                         )
                     }
 
+                    if (estado.ofrecerOffline) {
+                        Button(onClick = { vm.aceptarOffline() }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Continuar en modo offline")
+                        }
+                        androidx.compose.material3.TextButton(onClick = { vm.limpiarResultado() }) { Text("Cancelar") }
+                    }
                     Button(
                         onClick = {
-                            loginViewModel.ingresar(
+                            vm.ingresar(
                                 username = usuario,
                                 password = clave
                             )
                         },
-                        enabled = !estado.cargando,
+                        enabled = !estado.cargando && !estado.ofrecerOffline,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = rojoAriztia
