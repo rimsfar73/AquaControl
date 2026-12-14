@@ -1,416 +1,916 @@
-
-# 🍰 Pastelería 1000 Sabores — Fullstack ETF
-
-**Desarrollo Fullstack II | Duoc UC | 2026**
-
-![React](https://img.shields.io/badge/React-19-61DAFB)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F)
-![Java](https://img.shields.io/badge/Java-21-orange)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
-![Tests](https://img.shields.io/badge/Tests-562_passed-success)
-![Coverage](https://img.shields.io/badge/Coverage-%3E90%25-success)
-![Status](https://img.shields.io/badge/ETF-Entregada-success)
-
-## Descripción
-
-Aplicación web de comercio electrónico desarrollada con
-**React 19 y Vite 8**, integrada con una API REST en
-**Spring Boot 3.5.16** y persistencia mediante **PostgreSQL**.
-
-El proyecto evoluciona desde EA1, EA2 y EA3 hasta la
-Evaluación Final Transversal (ETF), consolidando una
-solución fullstack con autenticación segura, autorización
-por roles, gestión comercial, inventario, procesamiento
-simulado de pedidos y pruebas automatizadas.
-
-## Resultados finales
-
-| Indicador | Resultado |
-|---|---:|
-| Pruebas frontend | 355/355 |
-| Pruebas backend | 207/207 |
-| Total de pruebas aprobadas | 562/562 |
-| Cobertura frontend | >90% |
-| Cobertura backend | >90% |
-| Lint frontend | 0 errores y 0 advertencias |
-| Compilación frontend | Exitosa |
-| Compilación backend | Exitosa |
-| Validación desde ZIP limpio | Aprobada |
-| Integridad SHA-256 | Verificada |
-
-**Fecha de validación final:** 14/12/2026.
-
-## Tecnologías
-
-| Frontend | Backend e infraestructura |
-|---|---|
-| React 19 + Vite 8 | Java 21 + Spring Boot 3.5.16 |
-| JavaScript / JSX | Spring Security |
-| React Router | JWT con RSA |
-| Bootstrap / React Bootstrap | JPA / Hibernate |
-| Axios + Context API | PostgreSQL 17 |
-| Karma + Jasmine | Flyway |
-| Istanbul | JUnit + Mockito |
-| Oxlint | JaCoCo |
-| Docker / Nginx | Swagger / OpenAPI |
-| npm | Maven / Postman |
-
-## Arquitectura
-
-```text
-Usuario
-   │
-   ▼
-React 19 + Vite 8
-   ├── Componentes y páginas
-   ├── Hooks
-   ├── Context API
-   └── Validaciones y rutas protegidas
-   │
-   ▼
-Axios / API REST versionada
-   │
-   ▼
-Spring Boot 3.5.16
-   ├── Spring Security
-   ├── JWT RSA + CSRF
-   ├── Controladores REST
-   ├── DTO y validaciones
-   ├── Servicios y reglas comerciales
-   └── Repositorios JPA / Hibernate
-                │
-                ▼
-          PostgreSQL 17
-                │
-                └── Flyway
-```
-
-La aplicación utiliza una arquitectura cliente-servidor,
-con separación de responsabilidades entre presentación,
-lógica de negocio y persistencia.
-
-Las operaciones comerciales críticas se ejecutan en el
-backend, evitando depender de cálculos realizados
-exclusivamente en el navegador.
-
-### Base de datos
-
-PostgreSQL es el motor principal utilizado y validado.
-
-Flyway administra las migraciones del esquema:
-
-- `V1__esquema.sql`: esquema inicial.
-- `V2__trazabilidad_comercial_ea3.sql`: trazabilidad comercial.
-
-Ambas migraciones fueron verificadas correctamente
-sobre PostgreSQL 17.
-
-H2 dispone de un perfil alternativo, cuya validación
-integral no forma parte de la certificación final del ETF.
-
-## Funcionalidades
-
-### Cliente
-
-- Catálogo, búsqueda y filtros de productos.
-- Visualización del detalle de productos.
-- Registro, autenticación y edición de perfil.
-- Carrito de compras.
-- Aplicación de cupones y descuentos.
-- Cotización de pedidos.
-- Simulación de pagos aprobados y rechazados.
-- Consulta del historial de compras.
-- Visualización e impresión de comprobantes comerciales.
-
-### Vendedor
-
-- Panel diferenciado según su rol.
-- Consulta de productos e inventario.
-- Consulta y filtrado de pedidos.
-- Visualización del detalle de pedidos.
-- Acceso de solo lectura a los módulos autorizados.
-
-### Administrador
-
-- Gestión de productos.
-- Gestión de usuarios.
-- Gestión de categorías.
-- Control de inventario.
-- Consulta de pedidos.
-- Gestión de consultas de contacto.
-- Activación y desactivación de usuarios.
-
-### Funcionalidades generales
-
-- Diseño responsive.
-- Bootstrap y componentes reutilizables.
-- Formularios con validaciones en español.
-- Etiquetas semánticas HTML.
-- Autocompletado de campos.
-- Blogs y contenido informativo.
-- Video multimedia integrado.
-- Manejo centralizado de errores HTTP.
-
-## Seguridad
-
-La solución incorpora mecanismos de autenticación,
-autorización y protección de sesiones:
-
-- JWT firmado mediante RSA.
-- Validación de emisor y audiencia.
-- Control de acceso basado en roles.
-- Refresh tokens con rotación y revocación.
-- Cookies HttpOnly para renovación de sesiones.
-- Protección CSRF.
-- Configuración CORS.
-- Contraseñas protegidas mediante BCrypt.
-- Invalidación de sesiones mediante token version.
-- Rutas protegidas en React.
-- Validación de permisos en el backend.
-- Claves criptográficas externas al repositorio.
-
-## Integridad comercial
-
-El backend centraliza las reglas de negocio:
-
-- Validación de disponibilidad de productos.
-- Control transaccional de inventario.
-- Cálculo de precios, descuentos e IVA.
-- Separación entre cotización y confirmación.
-- Idempotencia en la creación de pedidos.
-- Validación de importes enviados por el cliente.
-- Persistencia del detalle histórico de compras.
-- Auditoría comercial de pedidos.
-- Comprobante basado en datos persistidos por la API.
-
-El procesamiento de pagos es simulado y los comprobantes
-emitidos no poseen validez tributaria.
-
-## Estructura del frontend
-
-```text
-frontend/
-├── public/
-├── src/
-│   ├── components/
-│   ├── context/
-│   ├── data/
-│   ├── hooks/
-│   ├── pages/
-│   ├── services/
-│   └── utils/
-├── test/
-├── scripts/
-├── docs/
-├── Dockerfile
-├── nginx.conf
-├── karma.conf.cjs
-├── package-lock.json
-└── package.json
-```
-
-## Instalación y ejecución
-
-### Requisitos
-
-- Node.js compatible con Vite 8.
-- npm.
-- Git.
-- Backend Spring Boot operativo.
-- PostgreSQL configurado en el backend.
-- Microsoft Edge compatible con las pruebas headless.
-
-### Clonar repositorio
-
-```bash
-git clone https://github.com/rimsfar73/pasteleria1000sabores-ea3-frontend.git
-
-cd pasteleria1000sabores-ea3-frontend
-
-npm ci
-```
-
-### Configurar API
-
-Crear el archivo local `.env.development`:
-
-```env
-VITE_API_URL=http://localhost:8080/api/v1
-```
-
-El puerto debe coincidir con el backend utilizado.
-
-Durante la validación final también se utilizó el puerto
-18080 para la API REST.
-
-### Ejecutar entorno de desarrollo
-
-```bash
-npm run dev
-```
-
-Aplicación disponible normalmente en:
-
-http://localhost:5173
-
-### Compilar para producción
-
-```bash
-npm run build
-```
-
-## Testing y aseguramiento de calidad
-
-### Frontend — Karma, Jasmine e Istanbul
-
-Resultados verificados el 14/12/2026:
-
-| Métrica | Cobertura | Elementos cubiertos |
-|---|---:|---:|
-| Sentencias | 94,38% | 1008/1068 |
-| Ramas | 91,30% | 872/955 |
-| Funciones | 92,48% | 283/306 |
-| Líneas | 94,51% | 845/894 |
-
-**355 pruebas aprobadas en 34 archivos de pruebas.**
-
-### Backend — JUnit, Mockito y JaCoCo
-
-| Métrica | Cobertura |
-|---|---:|
-| Instrucciones | 90,91% |
-| Ramas | 90,24% |
-| Métodos | 91,36% |
-| Líneas | 90,81% |
-
-**207 pruebas aprobadas.**
-
-Los dos componentes superaron el objetivo interno
-del 90% en las cuatro métricas de cobertura.
-
-### Ejecutar controles frontend
-
-```bash
-npm run lint
-npm test
-npm run test:coverage
-npm run build
-npm audit --omit=dev
-```
-
-### Reportes
-
-- `coverage/`: reportes generados por Istanbul.
-- `docs/INFORME_COBERTURA_EA3_GENERADO.md`:
-  informe generado mediante el script de cobertura.
-- Backend: `target/site/jacoco/index.html`.
-
-### Auditoría de dependencias
-
-Durante la validación final se reportaron:
-
-- 0 vulnerabilidades en dependencias de producción.
-- 6 vulnerabilidades moderadas en dependencias de desarrollo.
-
-Las vulnerabilidades de desarrollo se registraron como
-riesgo residual. No se aplicaron actualizaciones forzadas
-que pudieran comprometer la estabilidad de las pruebas.
-
-## Evolución de cobertura frontend
-
-| Indicador | EA3 (23/11/2026) | ETF | Mejora |
-|---|---:|---:|---:|
-| Pruebas | 246 | 355 | +109 |
-| Sentencias | 88,26% | 94,38% | +6,12 pp |
-| Ramas | 80,28% | 91,30% | +11,02 pp |
-| Funciones | 86,77% | 92,48% | +5,71 pp |
-| Líneas | 91,44% | 94,51% | +3,07 pp |
-
-pp: puntos porcentuales.
-
-## Integración REST
-
-La comunicación entre frontend y backend se realiza
-mediante endpoints REST versionados bajo `/api/v1`.
-
-La documentación de la API está disponible mediante Swagger.
-
-```text
-http://localhost:8080/swagger-ui/index.html
-http://localhost:8080/v3/api-docs
-```
-
-Ajustar el puerto según la configuración del backend.
-
-Las pruebas de integración mediante Postman registraron
-46 aserciones aprobadas en una ejecución de 27 solicitudes.
-
-## Validación de entrega ETF
-
-Los proyectos fueron empaquetados mediante `git archive`
-y posteriormente extraídos en un directorio independiente.
-
-Controles realizados:
-
-- Integridad de los archivos comprimidos.
-- Verificación mediante SHA-256.
-- Instalación limpia de dependencias.
-- Análisis estático.
-- Pruebas automatizadas.
-- Compilación frontend y backend.
-- Conexión PostgreSQL durante pruebas de integración.
-- Validación de migraciones Flyway.
-
-Los paquetes excluyen dependencias instaladas,
-directorios de compilación, metadatos Git y archivos
-locales de claves privadas.
-
-### Versiones entregadas
-
-| Componente | Rama | Commit |
-|---|---|---|
-| Frontend | main | 58dd15a |
-| Backend | refactor/backend-packages | f8e76f3 |
-
-Las métricas documentadas corresponden a las versiones
-entregadas en la ETF.
-
-## Roadmap de evolución
-
-Propuestas posteriores a la entrega académica:
-
-- [ ] Orquestación mediante Docker Compose.
-- [ ] CI/CD mediante GitHub Actions.
-- [ ] Pruebas de carga y concurrencia.
-- [ ] Pruebas E2E mediante Playwright.
-- [ ] Observabilidad y monitoreo.
-- [ ] Dashboard de inteligencia comercial.
-- [ ] Gestión avanzada del ciclo de pedidos.
-- [ ] Gestión de movimientos de inventario.
-- [ ] Fortalecimiento de seguridad.
-- [ ] Despliegue cloud.
-- [ ] Integración con una pasarela de pago real.
-
-Estas funcionalidades representan mejoras futuras y
-no forman parte del alcance entregado en la ETF.
-
-## Repositorios
-
-- **Frontend:** https://github.com/rimsfar73/pasteleria1000sabores-ea3-frontend
-- **Backend:** https://github.com/rimsfar73/pasteleria1000sabores-ea3-backend
-
-## Equipo de desarrollo
-
-**Duoc UC — Ingeniería Informática**
-
-**Asignatura:** Desarrollo Fullstack II (DSY1104).
-
-- Christian Quiroz Roa.
-- Rimsky Farías Soto.
+# 💧 AquaControl v5.1 — Android App
+
+**Grupo 2 | Desarrollo de Aplicaciones Móviles | EFT | Duoc UC | 2026**
+
+![Kotlin](https://img.shields.io/badge/Kotlin-Android-7F52FF?logo=kotlin)
+![Compose](https://img.shields.io/badge/Jetpack_Compose-Material_3-4285F4)
+![Architecture](https://img.shields.io/badge/Architecture-MVVM-orange)
+![Backend](https://img.shields.io/badge/Backend-Spring_Boot-6DB33F)
+![Database](https://img.shields.io/badge/Database-Room_+_PostgreSQL-336791)
+![Security](https://img.shields.io/badge/Security-JWT_RS256-blue)
+![Tests](https://img.shields.io/badge/Android_Tests-94_passed-success)
+![Version](https://img.shields.io/badge/Version-5.1_candidate-blue)
+![Status](https://img.shields.io/badge/Status-EFT-success)
 
 ---
 
-Proyecto académico con fines de aprendizaje y demostración.
+## 1. 📋 Descripción del proyecto
 
-No procesa pagos reales ni emite documentos tributarios.
+AquaControl es una aplicación móvil orientada al monitoreo térmico y a la gestión operacional de líneas de bebederos en instalaciones avícolas.
+
+La solución permite a operarios y supervisores consultar información, registrar mediciones de temperatura, gestionar eventos de flushing, visualizar alertas y mantener trazabilidad de las operaciones.
+
+El sistema integra una aplicación Android desarrollada con Kotlin y Jetpack Compose, una API REST desarrollada con Java 21 y Spring Boot, y persistencia local y centralizada mediante Room y PostgreSQL.
+
+La versión 5.1 consolida las evaluaciones anteriores y las mejoras implementadas para el Examen Transversal (EFT), incorporando mecanismos de continuidad operacional ante pérdidas de conectividad.
+
+---
+
+## 2. 🎯 Objetivos
+
+- Digitalizar el registro de operaciones relacionadas con líneas de bebederos.
+- Centralizar la información operacional.
+- Gestionar granjas, galpones y líneas.
+- Registrar y consultar mediciones de temperatura.
+- Gestionar eventos de flushing y fotografías.
+- Visualizar alertas y estados térmicos.
+- Proteger el acceso mediante autenticación y autorización por roles.
+- Facilitar la continuidad operacional mediante almacenamiento local.
+- Sincronizar operaciones pendientes al recuperar conectividad.
+- Reducir el riesgo de registros duplicados mediante idempotencia.
+- Integrar información meteorológica externa.
+- Mantener una arquitectura modular, mantenible y testeable.
+
+---
+
+## 3. 🚀 Evolución del proyecto
+
+| Versión | Alcance |
+|---|---|
+| 3.x | Desarrollo inicial y funcionalidades base. |
+| 4.0 | Refactorización de Flushing a Kotlin, arquitectura MVVM y navegación Compose. |
+| 5.1 | Integración frontend/backend, JWT, PostgreSQL, Room, operación offline y sincronización. |
+
+### Principales mejoras de la versión 5.1
+
+- Autenticación real mediante JWT RS256.
+- Eliminación de la autenticación demo como mecanismo de acceso.
+- Integración con backend Spring Boot.
+- Persistencia centralizada en PostgreSQL.
+- Persistencia local mediante Room v7.
+- Autenticación offline limitada.
+- Almacenamiento local del catálogo operacional.
+- Cola persistente de operaciones pendientes.
+- Sincronización mediante WorkManager.
+- Idempotencia mediante UUID.
+- Manejo de errores de conectividad.
+- Configuración de conectividad para emulador y red LAN.
+- Integración con Open-Meteo.
+- Ampliación de pruebas unitarias.
+- Generación de APK Release.
+
+---
+
+## 4. 🔗 Repositorios oficiales
+
+| Componente | Repositorio |
+|---|---|
+| Frontend Android | [AquaControl](https://github.com/rimsfar73/AquaControl) |
+| Backend Spring Boot | [AquaControl Backend](https://github.com/rimsfar73/aquacontrol-backend) |
+| Prototipo UI | [Prototipo AquaControl](https://vistausariofullstack.my.canva.site/aquacontrol-2-0-x-arizt-a) |
+
+---
+
+## 5. 📱 Funcionalidades principales
+
+### Autenticación y roles
+
+- Inicio de sesión mediante credenciales.
+- Autenticación mediante JWT RS256.
+- Rol Operario.
+- Rol Supervisor.
+- Gestión de sesión.
+- Autorización por roles.
+- Autenticación offline limitada para usuarios previamente autenticados.
+
+### Catálogo operacional
+
+- Granjas.
+- Galpones.
+- Líneas de bebederos.
+- Detalle de línea.
+- Consulta de información remota.
+- Almacenamiento local de datos previamente recuperados.
+
+### Monitoreo térmico
+
+- Registro de mediciones.
+- Historial de temperaturas.
+- Gráficos.
+- Filtros.
+- Alertas.
+- Consulta de estados térmicos.
+- Edición y eliminación según permisos.
+
+| Estado | Indicador |
+|---|---|
+| Normal | 🟢 |
+| Advertencia | 🟡 |
+| Crítico | 🔴 |
+
+### Módulo Flushing
+
+- Registro de eventos.
+- Historial de flushing.
+- Detalle de registros.
+- Calendario.
+- Captura de fotografías.
+- Almacenamiento local de operaciones pendientes.
+- Sincronización con el backend.
+- Edición y eliminación según permisos.
+
+### Simulación
+
+- Simulación de escenarios térmicos.
+- Generación de temperaturas simuladas.
+- Visualización de estados operacionales.
+- Simulación del proceso de flushing.
+
+Los datos simulados no representan mediciones provenientes de sensores físicos reales.
+
+### Recursos nativos Android
+
+- Cámara.
+- Notificaciones.
+- Almacenamiento privado de archivos.
+- Android Keystore.
+- Persistencia local.
+- Trabajo programado en segundo plano.
+
+---
+
+## 6. 🛠️ Stack tecnológico
+
+| Capa | Tecnología |
+|---|---|
+| Lenguaje frontend | Kotlin |
+| Interfaz | Jetpack Compose |
+| Diseño | Material 3 |
+| Arquitectura | MVVM |
+| Gestión de estado | StateFlow |
+| Navegación | Navigation Compose |
+| Acceso a datos | Repository Pattern |
+| Persistencia local | Room |
+| Cliente HTTP | Retrofit |
+| Comunicación HTTP | OkHttp |
+| Sincronización | WorkManager |
+| Seguridad local | Android Keystore |
+| Procesamiento de imágenes | Coil |
+| Lenguaje backend | Java 21 |
+| Framework backend | Spring Boot 4.1.2 |
+| Seguridad backend | Spring Security |
+| Autenticación | JWT RS256 |
+| Hash de contraseñas backend | BCrypt |
+| API interna | REST |
+| Hipermedia | HATEOAS |
+| Documentación API | Swagger / OpenAPI |
+| Base de datos centralizada | PostgreSQL 17 |
+| ORM | Spring Data JPA / Hibernate |
+| API externa | Open-Meteo |
+| Build frontend | Gradle Kotlin DSL |
+| Build backend | Maven |
+| Pruebas | JUnit / Mockito |
+| Control de versiones | Git / GitHub |
+
+---
+
+## 7. 🏗️ Arquitectura del sistema
+
+AquaControl implementa una arquitectura MVVM en el frontend, complementada mediante Repository Pattern, DataSources y persistencia local/remota.
+
+El backend utiliza una arquitectura modular organizada por dominios funcionales y desplegada como un único servicio Spring Boot.
+
+```mermaid
+flowchart TD
+    U[Operario / Supervisor] --> UI[Jetpack Compose]
+    UI --> VM[ViewModel / StateFlow]
+    VM --> R[Repository Pattern]
+
+    R --> ROOM[(Room)]
+    R --> RETROFIT[Retrofit / OkHttp]
+    R --> QUEUE[Cola de operaciones pendientes]
+
+    QUEUE --> ROOM
+    ROOM --> WM[WorkManager]
+    WM --> RETROFIT
+
+    RETROFIT --> API[Spring Boot REST API]
+    API --> SEC[Spring Security / JWT RS256]
+    SEC --> SERVICE[Service Layer]
+    SERVICE --> JPA[Spring Data JPA]
+    JPA --> PG[(PostgreSQL)]
+
+    SERVICE --> WEATHER[Open-Meteo]
+```
+
+### Principios arquitectónicos
+
+- Single Activity Architecture.
+- MVVM.
+- Separación de responsabilidades.
+- Repository Pattern.
+- DataSources locales y remotos.
+- DTOs y modelos de dominio.
+- Gestión reactiva del estado.
+- Persistencia local y remota.
+- Autorización en el backend.
+- Sincronización asíncrona.
+- Idempotencia.
+- Modularidad.
+- Trazabilidad operacional.
+
+---
+
+## 8. 📁 Estructura del proyecto
+
+La siguiente estructura representa los principales paquetes y componentes del frontend.
+
+```text
+AquaControl/
+├── app/
+│   ├── build.gradle.kts
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── java/com/example/aquacontrol/
+│       │   │   ├── MainActivity.kt
+│       │   │   ├── auth/
+│       │   │   │   ├── AuthRepository.kt
+│       │   │   │   ├── AuthSessionManager.kt
+│       │   │   │   ├── LoginScreen.kt
+│       │   │   │   ├── LoginViewModel.kt
+│       │   │   │   ├── OfflineCredentials.kt
+│       │   │   │   └── remote/
+│       │   │   │       ├── AuthApiClient.kt
+│       │   │   │       ├── AuthInterceptor.kt
+│       │   │   │       └── Conexion.kt
+│       │   │   ├── data/
+│       │   │   │   ├── AppDatabase.kt
+│       │   │   │   ├── flushing/
+│       │   │   │   ├── temperatura/
+│       │   │   │   ├── simulacion/
+│       │   │   │   ├── remote/
+│       │   │   │   └── offline/
+│       │   │   │       ├── OfflineDao.kt
+│       │   │   │       ├── OfflinePanel.kt
+│       │   │   │       ├── OfflineQueue.kt
+│       │   │   │       ├── OfflineRuntime.kt
+│       │   │   │       └── SyncWorker.kt
+│       │   │   ├── iu/
+│       │   │   │   ├── alertas/
+│       │   │   │   ├── components/
+│       │   │   │   ├── detalle/
+│       │   │   │   ├── flushing/
+│       │   │   │   ├── galpones/
+│       │   │   │   ├── granjas/
+│       │   │   │   ├── historial/
+│       │   │   │   ├── lineas/
+│       │   │   │   ├── navigation/
+│       │   │   │   ├── roles/
+│       │   │   │   ├── simulacion/
+│       │   │   │   └── temperatura/
+│       │   │   ├── model/
+│       │   │   ├── notificaciones/
+│       │   │   ├── repository/
+│       │   │   ├── ui/theme/
+│       │   │   └── viewmodel/
+│       │   └── res/
+│       ├── debug/
+│       ├── androidTest/
+│       └── test/
+├── gradle/
+├── gradlew
+├── gradlew.bat
+├── gradle.properties
+├── settings.gradle.kts
+├── V5_1_OFFLINE_LEEME.md
+└── README.md
+```
+
+---
+
+## 9. 🧭 Navegación
+
+La navegación se gestiona mediante Navigation Compose, centralizando las rutas y flujos de la aplicación.
+
+```mermaid
+flowchart TD
+    A[Selección de rol] --> B[Login]
+    B --> C[Operario]
+    B --> D[Supervisor]
+
+    C --> E[Granjas]
+    D --> E
+
+    E --> F[Galpones]
+    F --> G[Líneas de bebederos]
+    G --> H[Detalle de línea]
+
+    H --> I[Temperatura]
+    H --> J[Flushing]
+    H --> K[Historial]
+
+    C --> L[Simulación]
+    D --> M[Alertas]
+```
+
+---
+
+## 10. 🔐 Seguridad y autorización
+
+El sistema utiliza autenticación mediante JWT RS256 y validación de permisos mediante Spring Security.
+
+### Seguridad online
+
+- Autenticación centralizada en el backend.
+- Tokens JWT firmados mediante claves RSA.
+- Validación de integridad y expiración del token.
+- Interceptores HTTP para autenticación.
+- Autorización por roles.
+- Hash de contraseñas mediante BCrypt.
+- Rechazo de solicitudes no autorizadas.
+
+### Matriz de permisos
+
+| Operación sobre temperatura y flushing | Operario | Supervisor |
+|---|---|---|
+| Consultar | ✅ | ✅ |
+| Registrar | ✅ | ❌ |
+| Editar | ✅ | ❌ |
+| Eliminar | ❌ | ✅ |
+
+Los permisos efectivos son controlados por el backend, independientemente de las restricciones visuales de la aplicación.
+
+El rol Administrador no forma parte del alcance de la versión 5.1.
+
+### Seguridad offline
+
+La autenticación offline está limitada a usuarios previamente autenticados online en la misma cuenta y servidor.
+
+Mecanismos implementados:
+
+- PBKDF2-HMAC-SHA256.
+- 600.000 iteraciones.
+- Salt aleatorio.
+- Android Keystore.
+- Vigencia limitada de 24 horas.
+- Máximo de cinco intentos fallidos.
+- Aislamiento de datos por cuenta y servidor.
+- Rechazo del acceso offline ante respuestas HTTP 401 o 403 del servidor.
+
+No se almacenan contraseñas en texto plano ni tokens JWT persistentes.
+
+La autenticación offline está disponible desde Android API 26.
+
+---
+
+## 11. 🗄️ Persistencia de datos
+
+### Room — Persistencia local
+
+Room permite almacenar información en el dispositivo y mantener datos disponibles ante interrupciones de conectividad.
+
+Componentes principales:
+
+- Entities.
+- DAO.
+- AppDatabase.
+- Repositories.
+- Caché operacional.
+- Cola de sincronización.
+- Migración de esquema Room v6 a v7.
+
+### PostgreSQL — Persistencia centralizada
+
+PostgreSQL almacena los datos gestionados por el backend.
+
+Principales tablas:
+
+| Tabla | Responsabilidad |
+|---|---|
+| usuario | Usuarios y autenticación |
+| granja | Catálogo de granjas |
+| galpon | Galpones |
+| linea | Líneas de bebederos |
+| temperatura | Mediciones térmicas |
+| flushing | Eventos de flushing |
+| foto | Evidencias fotográficas |
+| operacion_offline | Recibos de operaciones e idempotencia |
+
+Room y PostgreSQL cumplen responsabilidades complementarias.
+
+Room facilita la operación local, mientras que PostgreSQL mantiene la persistencia centralizada.
+
+---
+
+## 12. 🌐 Operación online y offline
+
+| Funcionalidad | Online | Offline |
+|---|---|---|
+| Autenticación | ✅ | Limitada |
+| Consulta de granjas | ✅ | Caché local |
+| Consulta de galpones | ✅ | Caché local |
+| Consulta de líneas | ✅ | Caché local |
+| Registro de temperatura | ✅ | ✅ |
+| Registro de flushing | ✅ | ✅ |
+| Fotografías pendientes | ✅ | ✅ |
+| Consulta de historial | ✅ | Parcial |
+| Edición remota | ✅ | No implementada |
+| Eliminación remota | ✅ | No implementada |
+| Sincronización remota | ✅ | Pendiente de conexión |
+| Meteorología actualizada | ✅ | No garantizada |
+
+La versión 5.1 implementa una estrategia de continuidad operacional con capacidades offline parciales.
+
+No corresponde a una aplicación completamente independiente del servidor.
+
+---
+
+## 13. 🔄 Sincronización mediante WorkManager
+
+WorkManager permite programar operaciones pendientes y realizar nuevos intentos cuando existe conectividad.
+
+```mermaid
+flowchart TD
+    A[Registrar operación] --> B[Guardar localmente]
+    B --> C[Generar UUID]
+    C --> D[Cola persistente]
+    D --> E{Conexión disponible}
+
+    E -->|No| F[Mantener pendiente]
+    F --> E
+
+    E -->|Sí| G{JWT vigente}
+    G -->|No| H[Reautenticación online]
+    H --> G
+
+    G -->|Sí| I[WorkManager]
+    I --> J[API REST]
+    J --> K[Validar UUID e idempotencia]
+    K --> L[(PostgreSQL)]
+    L --> M[Confirmar sincronización]
+```
+
+### Estados de sincronización
+
+| Estado | Descripción |
+|---|---|
+| PENDING | Operación pendiente de envío |
+| RETRY | Operación pendiente de reintento |
+| BLOCKED | Operación bloqueada |
+| SYNCED | Operación sincronizada |
+
+### Características
+
+- Restricción de conectividad.
+- Reintentos con backoff exponencial.
+- Persistencia de operaciones pendientes.
+- Ejecución periódica.
+- Sincronización al guardar o autenticar nuevamente.
+- Validación de sesión.
+- Conservación local de fotografías pendientes.
+
+La sincronización requiere una sesión online válida del Operario.
+
+Cuando el JWT expira o se cierra el proceso de la aplicación, puede ser necesario iniciar sesión nuevamente.
+
+---
+
+## 14. 🛡️ Idempotencia
+
+Cada operación offline puede incorporar un identificador UUID denominado `operacionId`.
+
+El backend utiliza este identificador para reconocer operaciones previamente procesadas y reducir el riesgo de duplicación.
+
+```mermaid
+flowchart TD
+    A[Operación con UUID] --> B[Backend]
+    B --> C{UUID registrado}
+
+    C -->|No| D[Procesar operación]
+    D --> E[Persistir registro y recibo]
+
+    C -->|Sí| F{Contenido coincide}
+    F -->|Sí| G[Recuperar resultado existente]
+    F -->|No| H[HTTP 409 Conflict]
+```
+
+### Validaciones
+
+- Identificador de operación.
+- Propietario.
+- Tipo de operación.
+- Huella del contenido.
+- Existencia del registro asociado.
+
+| Escenario | Resultado |
+|---|---|
+| UUID nuevo | Procesar operación |
+| UUID repetido con contenido idéntico | Recuperar resultado existente |
+| UUID repetido con contenido diferente | HTTP 409 Conflict |
+| Operación previamente eliminada | HTTP 410 Gone |
+
+La idempotencia reduce duplicaciones, aunque no constituye una garantía absoluta de procesamiento exactamente una vez bajo todas las condiciones de concurrencia.
+
+---
+
+## 15. ☁️ Integración API externa
+
+AquaControl integra Open-Meteo para obtener información meteorológica externa mediante el backend.
+
+```mermaid
+flowchart LR
+    A[Android] --> B[Backend Spring Boot]
+    B --> C[Open-Meteo API]
+    C --> B
+    B --> A
+```
+
+La información meteorológica complementa el monitoreo operacional.
+
+- [Documentación Open-Meteo](https://open-meteo.com/en/docs)
+
+---
+
+## 16. ⚙️ Requisitos de instalación
+
+### Frontend
+
+- Android Studio.
+- JDK 21.
+- Gradle Wrapper 9.5.0.
+- Android SDK Platform 37.
+- Emulador o dispositivo físico.
+- Conectividad con el backend.
+
+| Configuración | Valor |
+|---|---|
+| minSdk | 24 |
+| targetSdk | 36 |
+| compileSdk | 37 |
+| versionCode | 2 |
+| versionName | 5.1-candidate |
+
+### Backend
+
+- Java 21.
+- Maven.
+- Spring Boot 4.1.2.
+- PostgreSQL.
+- Configuración de variables de entorno.
+- Claves RSA para JWT.
+
+---
+
+## 17. 📥 Clonar repositorios
+
+```bash
+git clone https://github.com/rimsfar73/AquaControl.git
+git clone https://github.com/rimsfar73/aquacontrol-backend.git
+```
+
+La rama utilizada durante la integración v5.1 fue:
+
+```text
+feature/eft-v5.1-offline-connectivity
+```
+
+Verificar la rama seleccionada y los cambios publicados antes de ejecutar el proyecto.
+
+---
+
+## 18. ▶️ Ejecutar backend
+
+Configurar las variables de entorno:
+
+| Variable | Descripción |
+|---|---|
+| DB_URL | URL JDBC de PostgreSQL |
+| DB_USER | Usuario PostgreSQL |
+| DB_PASSWORD | Contraseña PostgreSQL |
+| JWT_PRIVATE_KEY_PATH | Ruta de clave privada RSA |
+| JWT_PUBLIC_KEY_PATH | Ruta de clave pública RSA |
+| SERVER_ADDRESS | Interfaz de escucha |
+| PORT | Puerto del servidor |
+
+Ejecutar desde IntelliJ IDEA o mediante Maven:
+
+```bash
+mvn spring-boot:run
+```
+
+### Servicios locales
+
+```text
+Backend:
+http://localhost:8080
+
+Swagger:
+http://localhost:8080/swagger-ui/index.html
+
+OpenAPI:
+http://localhost:8080/v3/api-docs
+```
+
+No almacenar credenciales ni claves privadas dentro del repositorio.
+
+---
+
+## 19. 📲 Ejecutar frontend
+
+Abrir el proyecto en Android Studio y sincronizar Gradle.
+
+### Emulador Android
+
+El emulador accede al computador anfitrión mediante:
+
+```text
+http://10.0.2.2:8080/
+```
+
+### Compilar Debug — PowerShell
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
+
+### Instalar Debug
+
+```powershell
+.\gradlew.bat :app:installDebug
+```
+
+### Configuración del entorno QA
+
+Para utilizar el backend QA en el puerto 8081:
+
+```powershell
+.\gradlew.bat :app:installDebug "-PAQUA_BACKEND_URL=http://10.0.2.2:8081/" "-PAQUA_ALLOW_HTTP=true"
+```
+
+### Dispositivo físico
+
+El computador y el dispositivo deben encontrarse en la misma red privada.
+
+Ejemplo de configuración LAN:
+
+```text
+http://192.168.1.50:8080/
+```
+
+Reemplazar la dirección IP por la correspondiente al computador que ejecuta Spring Boot.
+
+El servidor debe escuchar en una interfaz accesible desde la red LAN.
+
+HTTP está destinado exclusivamente a pruebas de laboratorio. Para otros entornos se debe utilizar HTTPS.
+
+---
+
+## 20. 📦 APK Release
+
+La versión Release permite instalar AquaControl en dispositivos Android compatibles.
+
+Para generar una compilación Release de laboratorio:
+
+```powershell
+.\gradlew.bat :app:assembleRelease "-PAQUA_BACKEND_URL=http://192.168.1.50:8080/" "-PAQUA_ALLOW_HTTP=true"
+```
+
+Reemplazar la dirección IP antes de compilar.
+
+Para generar una APK firmada:
+
+```text
+Android Studio
+→ Build
+→ Generate Signed Bundle / APK
+→ APK
+→ Seleccionar Keystore
+→ Release
+```
+
+Verificar la firma mediante Android SDK Build Tools:
+
+```bash
+apksigner verify --verbose --print-certs app-release.apk
+```
+
+El comando `assembleRelease` no garantiza por sí solo que la APK esté firmada.
+
+El archivo Keystore y sus credenciales deben mantenerse fuera del repositorio.
+
+La APK Release generada para la entrega se conserva en la documentación final del proyecto.
+
+---
+
+## 21. 🧪 Pruebas unitarias y validación
+
+### Resultados registrados
+
+| Componente | Ejecutadas | Aprobadas | Fallos |
+|---|---:|---:|---:|
+| Frontend Android | 94 | 94 | 0 |
+| Backend — pruebas seleccionadas | 8 | 8 | 0 |
+| Total | 102 | 102 | 0 |
+
+### Frontend
+
+- 25 clases de pruebas.
+- 94 pruebas unitarias aprobadas.
+- Validación de ViewModels.
+- Validación de repositorios.
+- Validación de DataSources.
+- Validación de estados.
+- Validación de sesiones offline.
+- Validación de lógica de dominio.
+
+### Ejecutar pruebas Android
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+### Forzar nueva ejecución sin caché de resultados
+
+```powershell
+.\gradlew.bat --no-daemon --no-build-cache :app:testDebugUnitTest --rerun
+```
+
+### Reportes Android
+
+```text
+app/build/reports/tests/testDebugUnitTest/index.html
+
+app/build/test-results/testDebugUnitTest/
+```
+
+### Backend — pruebas seleccionadas
+
+```bash
+mvn clean compile
+mvn -Dtest=OperacionOfflineTest,GlobalExceptionHandlerTest test
+```
+
+### Reportes backend
+
+```text
+target/surefire-reports/
+```
+
+Las 102 pruebas aprobadas representan el resultado de las pruebas ejecutadas, no un porcentaje de cobertura del código.
+
+La suite completa del backend debe ejecutarse utilizando una base de datos aislada.
+
+---
+
+## 22. ✅ Validación técnica
+
+Resultados registrados durante la integración del 14 de diciembre de 2026:
+
+| Validación | Resultado |
+|---|---|
+| Compilación backend | BUILD SUCCESS |
+| Compilación frontend | BUILD SUCCESSFUL |
+| Pruebas Android | 94/94 |
+| Pruebas backend seleccionadas | 8/8 |
+| Instalación APK Debug | Exitosa |
+| Emulador | Pixel 7 — Android 14 |
+| Respaldo PostgreSQL | Generado |
+| Restauración PostgreSQL | Exitosa |
+| Tablas restauradas | 9 |
+| Respaldos Git verificados durante la integración | 4 |
+| Integración funcional frontend en GitHub | PR #37 |
+
+### Validaciones pendientes de certificación completa
+
+- Regresión funcional integrada desde los commits finales.
+- Sincronización completa online/offline sin duplicados.
+- Suite completa de pruebas del backend.
+- Verificación criptográfica de la APK Release.
+
+La evidencia histórica de diciembre incluye pruebas funcionales, operación offline e idempotencia. Estas pruebas se distinguen de la validación realizada sobre los commits finales.
+
+---
+
+## 23. 🔀 Control de versiones y trazabilidad
+
+El proyecto utiliza Git y GitHub para gestionar el desarrollo, integración y documentación.
+
+| Componente | Commit de integración |
+|---|---|
+| Frontend Android | `471de60` |
+| Backend Spring Boot | `2e8da38` |
+| Merge frontend — PR #37 | `956de80` |
+| Actualización README Android | `e159103` |
+| Actualización README backend | `bdce586` |
+
+Los commits funcionales de frontend y backend fueron publicados en sus ramas remotas de integración.
+
+La incorporación del código frontend a `main` fue realizada mediante el Pull Request #37.
+
+Los commits documentales son posteriores a la integración funcional.
+
+---
+
+## 24. 📚 Documentación técnica
+
+La documentación final del proyecto incluye:
+
+- Informe final de cierre técnico.
+- Requerimientos funcionales.
+- Requerimientos no funcionales.
+- Kickoff EFT.
+- Arquitectura del sistema.
+- Documentación API REST.
+- Colecciones Postman.
+- Seguridad JWT.
+- Documentación HATEOAS.
+- Persistencia PostgreSQL y Room.
+- Manual de instalación.
+- Manual de pruebas.
+- Evidencias de funcionamiento.
+- Resultados de pruebas unitarias.
+- APK Release.
+- Inventario de integridad SHA-256.
+
+Documentación complementaria:
+
+- [Notas técnicas de operación offline v5.1](V5_1_OFFLINE_LEEME.md)
+
+Las configuraciones privadas, respaldos de datos y evidencias sensibles deben conservarse fuera del repositorio público.
+
+---
+
+## 25. 👥 Autores
+
+### Rimsky Farías Soto
+
+Áreas de contribución:
+
+- Interfaz de usuario.
+- Navegación.
+- Arquitectura.
+- Integración frontend/backend.
+- Documentación técnica.
+
+### Christian Quiroz Roa
+
+Áreas de contribución:
+
+- Modelos de dominio.
+- Repositories.
+- ViewModels.
+- Lógica de presentación.
+- Documentación MVVM.
+
+Las áreas indicadas corresponden a las responsabilidades documentadas durante la evolución del proyecto.
+
+Las contribuciones específicas se encuentran registradas en el historial de Git y en los entregables del equipo.
+
+---
+
+## 26. 🎓 Contexto académico
+
+| Campo | Información |
+|---|---|
+| Institución | Duoc UC |
+| Carrera | Ingeniería en Informática |
+| Asignatura | Desarrollo de Aplicaciones Móviles |
+| Código | DSY1105 |
+| Evaluación | EFT |
+| Grupo | 2 |
+| Proyecto | AquaControl |
+| Versión | 5.1-candidate |
+| Año | 2026 |
+
+---
+
+## 27. 📄 Alcance de uso
+
+Proyecto académico desarrollado con fines educativos.
+
+AquaControl v5.1 representa una solución funcional orientada a la digitalización y continuidad operacional de procesos relacionados con líneas de bebederos.
+
+La versión no constituye una certificación de producción ni una autorización de despliegue industrial.
+
+No publicar credenciales, claves privadas, información personal ni respaldos de bases de datos con información sensible.
+
+Las modificaciones posteriores al cierre académico requieren autorización docente.
+
+---
+
+**AquaControl v5.1 — Grupo 2**
+
+**Duoc UC | Ingeniería en Informática | EFT 2026**
+
+**Rimsky Farías Soto & Christian Quiroz Roa**
