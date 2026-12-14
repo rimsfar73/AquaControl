@@ -58,6 +58,9 @@ class FlushingConsultaRepository(
             remoto.obtenerPorLinea(lineaId)
         } catch (error: IOException) {
             return consultarCopiaLocal(lineaId, error)
+        } catch (error: HttpException) {
+            if (error.code() !in 500..599) throw error
+            return consultarCopiaLocal(lineaId, IOException("Servidor no disponible",error))
         }
 
         val momentoDescarga = System.currentTimeMillis()

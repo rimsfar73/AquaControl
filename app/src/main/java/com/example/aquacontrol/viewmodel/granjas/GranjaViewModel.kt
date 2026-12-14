@@ -45,7 +45,7 @@ class GranjaViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 _uiState.value = GranjaUiState.Error(
-                    mensaje = "No se pudieron cargar las granjas desde el servidor."
+                    mensaje = e.message ?: "No se pudieron cargar las granjas desde el servidor."
                 )
             }
         }

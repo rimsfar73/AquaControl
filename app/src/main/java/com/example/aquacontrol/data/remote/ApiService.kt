@@ -31,7 +31,8 @@ data class TemperaturaRemotaDto(
     val lineaId: Long,
     val temperatura: Double,
     val fechaHora: String,
-    val observacion: String? = null
+    val observacion: String? = null,
+    val operacionId: String? = null
 )
 
 interface AquaControlApiService {

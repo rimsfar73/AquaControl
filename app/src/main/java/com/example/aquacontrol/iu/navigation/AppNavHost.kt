@@ -5,6 +5,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.example.aquacontrol.data.offline.OfflineRuntime
+import com.example.aquacontrol.data.offline.OfflinePanel
+import com.example.aquacontrol.data.offline.OfflineQueue
+import com.example.aquacontrol.data.offline.SyncWorker
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,14 +88,52 @@ import android.util.Log
 import com.example.aquacontrol.data.remote.AquaControlApiClient
 import com.example.aquacontrol.data.temperatura.remote.TemperaturaRemoteDataSource
 
-
 private const val DETALLE_ALERTA = "detalleAlerta"
 private const val DETALLE_ALERTA_PARAM =
     "$DETALLE_ALERTA/{lineaId}/{medicionId}"
 
 @Composable
+fun AppNavHost(lineaIdNotificacion: Int? = null, medicionIdNotificacion: Long? = null,
+               onNotificacionAbierta: () -> Unit = {}) {
+    val context = LocalContext.current.applicationContext
+    val cuenta by AuthSessionManager.cuenta.collectAsState()
+    val actual = cuenta
+    if (actual == null) {
+        LaunchedEffect(Unit) { OfflineRuntime.estadoCatalogo.value = null }
+        LoginScreen { _, _ -> }
+    } else key(actual) {
+        val owner = remember { object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() } }
+        DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
+        LaunchedEffect(actual) {
+            while (AuthSessionManager.cuentaVigente() == actual) {
+                kotlinx.coroutines.delay(1000)
+            }
+            if (AuthSessionManager.cuenta.value == actual) AuthSessionManager.limpiarSesion()
+        }
+        LaunchedEffect(actual) {
+            if (AuthSessionManager.obtenerToken() != null) {
+                runCatching { SyncWorker.programar(context, actual.scope) }
+                OfflineRuntime.estadoCatalogo.value = "Preparando catálogo para uso offline…"
+                try {
+                    AquaControlApiClient.prepararCatalogo()
+                    OfflineRuntime.estadoCatalogo.value = null
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) {
+                    OfflineRuntime.estadoCatalogo.value = "Catálogo offline incompleto. Vuelve a ingresar online."
+                    Log.w("AquaOffline", "Catálogo inicial incompleto", e)
+                }
+            }
+        }
+        CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+            AppNavHostCuenta(actual, lineaIdNotificacion, medicionIdNotificacion, onNotificacionAbierta)
+        }
+    }
+}
+
+@Composable
 // Conecta pantallas, repositorios y ViewModels; aplica los permisos del rol seleccionado.
-fun AppNavHost(
+private fun AppNavHostCuenta(
+    cuenta: AuthSessionManager.Cuenta,
     lineaIdNotificacion: Int? = null,
     medicionIdNotificacion: Long? = null,
     onNotificacionAbierta: () -> Unit = {}
@@ -97,7 +144,12 @@ fun AppNavHost(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val perfilViewModel: PerfilViewModel = viewModel()
+    val perfilViewModel: PerfilViewModel = viewModel(factory = viewModelFactory {
+        initializer { PerfilViewModel().apply {
+            actualizarNombre(cuenta.usuario)
+            seleccionarPerfil(if (cuenta.rol == "ROLE_OPERARIO") PerfilUsuario.OPERARIO else PerfilUsuario.SUPERVISOR)
+        } }
+    })
 
     val cerrarSesion: () -> Unit = {
 
@@ -114,13 +166,7 @@ fun AppNavHost(
         // Limpiamos el perfil del usuario.
         perfilViewModel.limpiarPerfil()
 
-        // Regresamos al login.
-        navController.navigate(Routes.LOGIN) {
-            popUpTo(navController.graph.id) {
-                inclusive = true
-            }
-            launchSingleTop = true
-        }
+        // La sesión observable devuelve al login y destruye los ViewModels de esta cuenta.
     }
 
     val perfil by perfilViewModel.perfilSeleccionado.collectAsState()
@@ -131,8 +177,10 @@ fun AppNavHost(
 
     // Comparte la base Room de data/AppDatabase.kt entre todos los repositorios.
     val database = remember(appContext) {
-        AppDatabase.getInstance(appContext)
+        AppDatabase.getInstance(appContext, cuenta.scope)
     }
+
+    val offlineQueue = remember(database) { OfflineQueue(appContext, database, cuenta) }
 
     val flushingRepository = remember(database) {
         FlushingRepositoryImpl(
@@ -154,7 +202,8 @@ fun AppNavHost(
             notificadorAlertas = notificadorAlertas,
             fuenteRemota = TemperaturaRemoteDataSource(
                 AquaControlApiClient.service
-            )
+            ),
+            offlineQueue = offlineQueue
         )
     }
 
@@ -208,11 +257,17 @@ fun AppNavHost(
 
     // Conectamos el registro y su foto con el backend autenticado.
     // Creamos la fábrica al abrir el formulario con una URL configurada.
-    val registroFactory = remember(appContext) {
+    val registroFactory = remember(
+        appContext,
+        database,
+        offlineQueue
+    ) {
         lazy {
             RegistrarFlushingViewModelFactory(
                 context = appContext,
-                repository = FlushingRemoteRepository()
+                repository = FlushingRemoteRepository(),
+                database = database,
+                offlineQueue = offlineQueue
             )
         }
     }
@@ -303,7 +358,7 @@ fun AppNavHost(
     )
     // El ViewModel global puede nacer antes del login; refrescamos tras obtener JWT.
     LaunchedEffect(perfil, alertasViewModel) {
-        if (perfil != null && AuthSessionManager.obtenerToken() != null) {
+        if (perfil != null) {
             alertasViewModel.cargarAlertas()
         }
     }
@@ -364,6 +419,7 @@ fun AppNavHost(
 
     // Reserva el área de la barra inferior y entrega su margen al contenido navegable.
     Scaffold(
+        topBar = { OfflinePanel(database, cuenta, cerrarSesion) },
         bottomBar = {
             if (currentRoute != Routes.LOGIN) {
                 BottomBar(
@@ -378,30 +434,12 @@ fun AppNavHost(
         // Declara las rutas y convierte sus parámetros a los IDs usados por cada pantalla.
         NavHost(
             navController = navController,
-            startDestination = Routes.LOGIN,
+            startDestination = if (cuenta.rol == "ROLE_OPERARIO") Routes.OPERARIO_HOME else Routes.SUPERVISOR_HOME,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Routes.LOGIN) {
-                LoginScreen { nombre, rol ->
-                    perfilViewModel.actualizarNombre(nombre)
-                    perfilViewModel.seleccionarPerfil(rol)
-
-                    val destino = if (rol == PerfilUsuario.OPERARIO) {
-                        Routes.OPERARIO_HOME
-                    } else {
-                        Routes.SUPERVISOR_HOME
-                    }
-
-                    navController.navigate(destino) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                }
-            }
-
             // Roles
             composable(Routes.ROLE_SELECTION) {
-                RolSelectionScreen(navController, perfilViewModel)
+                Text("El rol lo determina la cuenta autenticada.")
             }
 
             composable(Routes.OPERARIO_HOME) {

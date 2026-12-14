@@ -1,6 +1,7 @@
 package com.example.aquacontrol.data
 
 import android.content.Context
+import com.example.aquacontrol.data.offline.*
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -19,9 +20,11 @@ import com.example.aquacontrol.data.temperatura.local.MedicionTemperaturaEntity
     entities = [
         FlushingEntity::class,
         MedicionTemperaturaEntity::class,
-        FlushingRemotoEntity::class
+        FlushingRemotoEntity::class,
+        CatalogoCache::class,
+        OperacionPendiente::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,10 +37,11 @@ abstract class AppDatabase : RoomDatabase() {
     // Accedemos a la copia de flushing remoto para consulta offline.
     abstract fun flushingRemotoDao(): FlushingRemotoDao
 
+    abstract fun offlineDao(): OfflineDao
+
     companion object {
 
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
+        private val instances = mutableMapOf<String, AppDatabase>()
 
         // Conservamos las migraciones anteriores para actualizar
         // instalaciones antiguas sin borrar sus registros.
@@ -139,25 +143,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        // Compartimos una sola instancia de la base dentro de la aplicación.
-        fun getInstance(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "aquacontrol.db"
-                )
-                    .addMigrations(
-                        MIGRATION_1_2,
-                        MIGRATION_2_3,
-                        MIGRATION_3_4,
-                        MIGRATION_4_5,
-                        MIGRATION_5_6
-                    )
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS catalogo_offline (clave TEXT NOT NULL PRIMARY KEY, json TEXT NOT NULL, actualizado INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS operaciones_pendientes (uuid TEXT NOT NULL PRIMARY KEY, tipo TEXT NOT NULL, lineaId INTEGER NOT NULL, json TEXT NOT NULL, creado INTEGER NOT NULL, idLocal INTEGER, foto TEXT, idRemoto INTEGER, estado TEXT NOT NULL, motivo TEXT)")
+            }
+        }
+
+        // El archivo antiguo se conserva; no se asigna a una cuenta sin conocer su propietario.
+        @Synchronized
+        fun getInstance(context: Context, scope: String? = null): AppDatabase {
+            require(scope == null || scope.matches(Regex("[a-f0-9]{64}")))
+            val name = if (scope == null) "aquacontrol.db" else "aquacontrol_$scope.db"
+            return instances.getOrPut(name) {
+                Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, name)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                     .build()
-                    .also { database ->
-                        INSTANCE = database
-                    }
             }
         }
     }

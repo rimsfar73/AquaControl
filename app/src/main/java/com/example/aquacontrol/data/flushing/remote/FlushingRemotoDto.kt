@@ -26,5 +26,6 @@ data class FlushingRemotoDto(
     // Admitimos null para leer registros antiguos sin estos datos;
     // una temperatura desconocida no equivale a cero grados.
     val temperaturaAntes: Double? = null,
-    val temperaturaDespues: Double? = null
+    val temperaturaDespues: Double? = null,
+    val operacionId: String? = null
 )

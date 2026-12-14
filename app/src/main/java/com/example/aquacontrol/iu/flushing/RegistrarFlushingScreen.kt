@@ -127,7 +127,7 @@ fun RegistrarFlushingScreen(
     // La confirmación pertenece a esta línea y se conserva al recrear la pantalla.
     var confirmarGuardado by rememberSaveable(lineaId) { mutableStateOf(false) }
 
-    val registrado = estado.guardadoRemotoCompleto
+    val registrado = estado.guardadoCompleto
     val capturando = fotoPendiente != null
     // Bloquea la edición durante captura o guardado y después de completar el registro.
     val puedeOperar = !estado.guardando && !registrado && !capturando
@@ -147,7 +147,7 @@ fun RegistrarFlushingScreen(
                     if (fotoPorConfirmar) {
                         "El flushing ya existe. Enviaremos solamente su foto."
                     } else {
-                        "Guardaremos el flushing en el servidor y después su foto, si la agregaste."
+                        "Guardaremos el flushing y su evidencia en el dispositivo. Se enviarán al servidor al sincronizar."
                     }
                 )
             },
@@ -434,7 +434,9 @@ fun RegistrarFlushingScreen(
                         )
 
                         Text(
-                            text = if (estado.fotoRuta != null) {
+                            text = if (estado.guardadoLocal) {
+                                "Flushing guardado en el dispositivo. Revisa Pendientes para confirmar la sincronización."
+                            } else if (estado.fotoRuta != null) {
                                 "Flushing y foto guardados en el servidor."
                             } else {
                                 "Flushing guardado en el servidor."

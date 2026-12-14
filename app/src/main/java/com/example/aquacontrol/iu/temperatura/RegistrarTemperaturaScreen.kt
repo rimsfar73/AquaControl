@@ -279,7 +279,7 @@ fun RegistrarTemperaturaScreen(
                         )
 
                         Text(
-                            text = "Registro guardado: ${medicion.temperatura} °C.",
+                            text = "Registro local: ${medicion.temperatura} °C. Revisa Pendientes para confirmar sincronización.",
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge
                         )

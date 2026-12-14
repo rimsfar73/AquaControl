@@ -11,10 +11,13 @@ import retrofit2.converter.gson.GsonConverterFactory
  * Configura la conexión HTTP y agrega automáticamente
  * el JWT mediante AuthInterceptor.
  */
-class AuthApiClient(baseUrl: String) {
+class AuthApiClient(baseUrl: String, tokenFijo: String? = null) {
 
     private val httpClient = OkHttpClient.Builder()
-        .addInterceptor(AuthInterceptor())
+        .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+        .writeTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+        .addInterceptor(AuthInterceptor(tokenFijo))
         .build()
 
     private val retrofit = Retrofit.Builder()
