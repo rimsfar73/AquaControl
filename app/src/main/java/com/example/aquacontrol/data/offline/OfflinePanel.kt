@@ -19,6 +19,7 @@ fun OfflinePanel(db: AppDatabase, cuenta: AuthSessionManager.Cuenta, cerrarSesio
     val estadoCatalogo by OfflineRuntime.estadoCatalogo.collectAsState()
     val operaciones by remember(db) { db.offlineDao().observarPendientes() }.collectAsState(initial=emptyList())
     var mostrar by remember { mutableStateOf(false) }
+    var cambiarClave by remember { mutableStateOf(false) }
     var tokenValido by remember { mutableStateOf(AuthSessionManager.obtenerToken() != null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(cuenta) { while(true) { tokenValido = AuthSessionManager.obtenerToken() != null; kotlinx.coroutines.delay(1000) } }
@@ -26,10 +27,17 @@ fun OfflinePanel(db: AppDatabase, cuenta: AuthSessionManager.Cuenta, cerrarSesio
         estadoCatalogo?.let { Text(it,style=MaterialTheme.typography.bodySmall) }
         if (desconectado || !tokenValido) Text("Modo offline · ${if(!tokenValido) "Reingresa online para sincronizar" else "Servidor no disponible"}",color=MaterialTheme.colorScheme.error)
         Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            if (tokenValido && !desconectado) TextButton(onClick={cambiarClave=true}) { Text("Mi clave") }
             if (operaciones.isNotEmpty()) TextButton(onClick={mostrar=true}) { Text("Pendientes (${operaciones.size})") }
             if (!tokenValido) TextButton(onClick=cerrarSesion) { Text("Reconectar / iniciar sesión") }
             else if (operaciones.isNotEmpty() || desconectado) TextButton(onClick={SyncWorker.programar(context,cuenta.scope)}) { Text("Sincronizar") }
         }
+    }
+    if (tokenValido && !desconectado) {
+        // El usuario solo puede cambiar su propia contraseña.
+        if (cambiarClave) com.example.aquacontrol.iu.admin.CambiarMiClaveDialog(cuenta) { cambiarClave = false }
+    } else if (cambiarClave) {
+        LaunchedEffect(Unit) { cambiarClave = false }
     }
     if (mostrar) AlertDialog(onDismissRequest={mostrar=false},title={Text("Registros locales pendientes")},text={
         Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())) {

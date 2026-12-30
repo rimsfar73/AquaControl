@@ -29,10 +29,16 @@ class LoginViewModel(application: Application? = null) : ViewModel() {
                 val result = repository.ingresar(user,password)
                 val remote = result.getOrNull()
                 if (remote != null) {
-                    if (remote.rol !in setOf("ROLE_OPERARIO","ROLE_SUPERVISOR")) {
+                    if (remote.rol !in setOf("ROLE_OPERARIO","ROLE_SUPERVISOR","ROLE_ADMIN")) {
                         _uiState.value = LoginUiState(error="Rol no autorizado."); return@launch
                     }
-                    val account = try { local.habilitar(user,password,remote.rol) }
+                    val account = if (remote.rol == "ROLE_ADMIN") {
+                        // ADMIN nunca obtiene credenciales offline ni una sesión de 24 horas.
+                        local.revocar(user)
+                        AuthSessionManager.Cuenta(user, remote.rol,
+                            OfflineCredentials.scope(com.example.aquacontrol.BuildConfig.BACKEND_URL,user),
+                            System.currentTimeMillis()+remote.expiresIn*1000L)
+                    } else try { local.habilitar(user,password,remote.rol) }
                     catch (e: CancellationException) { throw e }
                     catch (e: Exception) {
                         // Si Keystore no está disponible, online sigue funcionando sin crear acceso offline.

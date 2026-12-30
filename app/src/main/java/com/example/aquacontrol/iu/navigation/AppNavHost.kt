@@ -111,7 +111,7 @@ fun AppNavHost(lineaIdNotificacion: Int? = null, medicionIdNotificacion: Long? =
             if (AuthSessionManager.cuenta.value == actual) AuthSessionManager.limpiarSesion()
         }
         LaunchedEffect(actual) {
-            if (AuthSessionManager.obtenerToken() != null) {
+            if (actual.rol != "ROLE_ADMIN" && AuthSessionManager.obtenerToken() != null) {
                 runCatching { SyncWorker.programar(context, actual.scope) }
                 OfflineRuntime.estadoCatalogo.value = "Preparando catálogo para uso offline…"
                 try {
@@ -125,7 +125,13 @@ fun AppNavHost(lineaIdNotificacion: Int? = null, medicionIdNotificacion: Long? =
             }
         }
         CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-            AppNavHostCuenta(actual, lineaIdNotificacion, medicionIdNotificacion, onNotificacionAbierta)
+            if (actual.rol == "ROLE_ADMIN") {
+                com.example.aquacontrol.iu.admin.AdminUsuariosScreen(actual)
+            } else if (actual.rol in setOf("ROLE_OPERARIO", "ROLE_SUPERVISOR")) {
+                AppNavHostCuenta(actual, lineaIdNotificacion, medicionIdNotificacion, onNotificacionAbierta)
+            } else {
+                LaunchedEffect(actual) { AuthSessionManager.limpiarSesion() }
+            }
         }
     }
 }

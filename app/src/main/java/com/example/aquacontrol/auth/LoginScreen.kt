@@ -69,6 +69,7 @@ fun LoginScreen(
         val perfil = when (cuenta.rol) {
             "ROLE_OPERARIO" -> PerfilUsuario.OPERARIO
             "ROLE_SUPERVISOR" -> PerfilUsuario.SUPERVISOR
+            "ROLE_ADMIN" -> PerfilUsuario.ADMIN
             else -> return@LaunchedEffect
         }
         AuthSessionManager.activar(cuenta, estado.respuesta)
@@ -204,7 +205,8 @@ fun LoginScreen(
                         estado.respuesta != null &&
                         estado.respuesta?.rol !in listOf(
                             "ROLE_OPERARIO",
-                            "ROLE_SUPERVISOR"
+                            "ROLE_SUPERVISOR",
+                            "ROLE_ADMIN"
                         )
                     ) {
                         Text(
