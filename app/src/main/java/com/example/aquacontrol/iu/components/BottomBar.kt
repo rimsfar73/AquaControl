@@ -47,6 +47,7 @@ fun BottomBar(
     val rutaInicio = when (perfil) {
         PerfilUsuario.OPERARIO -> Routes.OPERARIO_HOME
         PerfilUsuario.SUPERVISOR -> Routes.SUPERVISOR_HOME
+        PerfilUsuario.ADMIN -> Routes.ADMIN_HOME
         null -> Routes.ROLE_SELECTION
     }
 

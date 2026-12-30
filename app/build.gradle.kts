@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.aquacontrol"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "5.1-candidate"
+        versionCode = 3
+        versionName = "5.2-candidate"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"

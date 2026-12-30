@@ -17,17 +17,28 @@ object AuthSessionManager {
 
     @Synchronized
     fun activar(cuenta: Cuenta, respuesta: LoginResponse?) {
+        require(cuenta.rol != "ROLE_ADMIN" || respuesta?.rol == "ROLE_ADMIN") {
+            "ADMIN requiere autenticación online."
+        }
         limpiarSesion()
         if (respuesta != null) guardarSesion(respuesta)
         _cuenta.value = cuenta
         _sinConexion.value = respuesta == null
     }
 
+    // Configurado con el contexto de aplicación: elimina solo el verificador del usuario.
+    @Volatile
+    var revocarOffline: ((String) -> Unit)? = null
+
     @Synchronized
     fun requiereReautenticacion(cuenta: Cuenta?, token: String?) {
         if (_cuenta.value == cuenta && accessToken == token && token != null) {
-            accessToken = null
-            expiresAtMillis = 0L
+            // El servidor ha rechazado esta sesión: no degradar a modo offline.
+            try {
+                if (cuenta != null) revocarOffline?.invoke(cuenta.usuario)
+            } finally {
+                limpiarSesion()
+            }
         }
     }
     fun informarConexion(disponible: Boolean) { _sinConexion.value = !disponible }

@@ -9,6 +9,7 @@ object Routes {
     const val ROLE_SELECTION = "roleSelection"
     const val OPERARIO_HOME = "operarioHome"
     const val SUPERVISOR_HOME = "supervisorHome"
+    const val ADMIN_HOME = "adminHome"
 
     // Granjas
     const val GRANJAS = "granjas"

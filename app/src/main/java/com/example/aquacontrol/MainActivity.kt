@@ -40,6 +40,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         OfflineRuntime.init(applicationContext)
+        val credenciales = com.example.aquacontrol.auth.OfflineCredentials(applicationContext)
+        com.example.aquacontrol.auth.AuthSessionManager.revocarOffline = credenciales::revocar
 
         avisoProcesado = savedInstanceState?.getBoolean(
             CLAVE_AVISO_PROCESADO,
