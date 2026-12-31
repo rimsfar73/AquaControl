@@ -66,4 +66,32 @@ class AdminUsuariosTest {
         assertTrue(ValidacionUsuarios.clave("á".repeat(36)))
         assertFalse(ValidacionUsuarios.clave("á".repeat(37)))
     }
+    @Test fun mensajesDeValidacionDeUsuario() {
+        assertNotNull(ValidacionUsuarios.errorUsername(" "))
+        assertNotNull(ValidacionUsuarios.errorUsername("ab"))
+        assertNotNull(ValidacionUsuarios.errorUsername("Operario 01"))
+        assertNull(ValidacionUsuarios.errorUsername("operario.01"))
+        assertNotNull(ValidacionUsuarios.errorNombre(" "))
+        assertNotNull(ValidacionUsuarios.errorNombre("a".repeat(121)))
+        assertNull(ValidacionUsuarios.errorNombre("Trabajador QA"))
+    }
+
+    @Test fun mensajesDeValidacionDeClaveYConfirmacion() {
+        val clave = "123456789012"
+        assertNotNull(ValidacionUsuarios.errorClave(""))
+        assertNotNull(ValidacionUsuarios.errorClave("12345678901"))
+        assertNotNull(ValidacionUsuarios.errorClave("á".repeat(37)))
+        assertNull(ValidacionUsuarios.errorClave(clave))
+        assertNull(ValidacionUsuarios.errorClave("á".repeat(36)))
+        assertNotNull(ValidacionUsuarios.errorConfirmacion(clave, ""))
+        assertEquals("Las contraseñas no coinciden.",
+            ValidacionUsuarios.errorConfirmacion(clave, clave + "1"))
+        assertNull(ValidacionUsuarios.errorConfirmacion(clave, clave))
+    }
+    @Test fun gestionSoloConServidorDisponibleYSinOperacionActiva() {
+        assertFalse(AdminUsuariosEstado().puedeModificar)
+        assertFalse(AdminUsuariosEstado(sinServidor = true).puedeModificar)
+        assertFalse(AdminUsuariosEstado(disponible = true, ocupado = true).puedeModificar)
+        assertTrue(AdminUsuariosEstado(disponible = true).puedeModificar)
+    }
 }

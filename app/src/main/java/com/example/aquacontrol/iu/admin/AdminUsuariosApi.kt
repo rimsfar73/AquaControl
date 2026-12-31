@@ -34,6 +34,32 @@ object ValidacionUsuarios {
     fun clave(valor: String) = valor.isNotBlank() && valor.length >= 12 &&
         valor.toByteArray(Charsets.UTF_8).size <= 72
     fun rol(valor: String) = valor in setOf("OPERARIO", "SUPERVISOR")
+
+    fun errorUsername(valor: String): String? = when {
+        valor.isBlank() -> "Ingresa un nombre de usuario."
+        valor.length !in 3..80 -> "El usuario debe tener entre 3 y 80 caracteres."
+        !username(valor) -> "Usa solo minúsculas, números, punto, guion o guion bajo; sin espacios."
+        else -> null
+    }
+
+    fun errorNombre(valor: String): String? = when {
+        valor.isBlank() -> "Ingresa el nombre completo."
+        !nombre(valor.trim()) -> "El nombre debe tener máximo 120 caracteres."
+        else -> null
+    }
+
+    fun errorClave(valor: String): String? = when {
+        valor.isBlank() -> "Ingresa una contraseña."
+        valor.length < 12 -> "La contraseña debe tener al menos 12 caracteres."
+        !clave(valor) -> "La contraseña supera los 72 bytes UTF-8."
+        else -> null
+    }
+
+    fun errorConfirmacion(clave: String, confirmacion: String): String? = when {
+        confirmacion.isEmpty() -> "Repite la contraseña."
+        clave != confirmacion -> "Las contraseñas no coinciden."
+        else -> null
+    }
 }
 
 // Captura el JWT de la cuenta actual: una petición antigua nunca utiliza el JWT de otra cuenta.
