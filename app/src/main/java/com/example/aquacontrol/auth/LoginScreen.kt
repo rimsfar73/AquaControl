@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -48,6 +47,7 @@ import com.example.aquacontrol.R
 import com.example.aquacontrol.auth.remote.AuthApiClient
 import com.example.aquacontrol.auth.remote.UsuarioApiService
 import com.example.aquacontrol.model.perfil.PerfilUsuario
+import com.example.aquacontrol.iu.components.CampoContrasena
 import kotlinx.coroutines.CancellationException
 
 @Composable
@@ -182,13 +182,11 @@ fun LoginScreen(
                         shape = RoundedCornerShape(14.dp)
                     )
 
-                    OutlinedTextField(
-                        value = clave,
-                        onValueChange = { clave = it },
-                        label = { Text("Contraseña") },
-                        singleLine = true,
-                        enabled = !estado.cargando && !estado.ofrecerOffline,
-                        visualTransformation = PasswordVisualTransformation(),
+                    CampoContrasena(
+                        valor = clave,
+                        cambiar = { clave = it },
+                        etiqueta = "Contraseña",
+                        habilitado = !estado.cargando && !estado.ofrecerOffline,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp)
                     )
