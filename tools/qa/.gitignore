@@ -1,0 +1,27 @@
+# Configuración de cada desarrollador y credenciales
+/config-local.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.pfx
+*.crt
+*.cer
+/keys/
+/secrets/
+
+# Artefactos, datos y archivos temporales
+*.apk
+*.aab
+*.jar
+*.log
+*.dump
+*.backup
+*.bak
+*.zip
+*.sql
+__pycache__/
+*.py[cod]
